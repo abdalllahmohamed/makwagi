@@ -152,6 +152,37 @@
 
   .shop-name{font-weight:700}
   .toast{pointer-events:none}
+
+  /* ===== إضافات: المواعيد والعنوان والتوصيل والاتصال ===== */
+  .shop-meta{margin-top:2px}
+  .hours-line{font-size:14px;font-weight:700;color:#0f766e}
+  .addr-line{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:4px}
+  .map-link{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:13px;font-weight:700;color:var(--brand-dark);
+    background:#ecfeff;border:1px solid #a5f3fc;border-radius:10px;
+    padding:5px 10px;text-decoration:none;
+  }
+  .map-link:active{background:#cffafe}
+  .closed-banner{
+    background:#fef3c7;border:2px solid #fcd34d;border-radius:12px;
+    color:#92400e;padding:10px 12px;margin:10px 0 0;font-size:14px;font-weight:700;line-height:1.5;
+  }
+  .fee-row{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:11px 16px;margin-top:12px;border:2px dashed #cbd5e1;border-radius:12px;
+    font-size:15px;font-weight:700;color:#334155;background:#f8fafc;
+  }
+  .fee-row strong{font-size:17px;color:var(--brand-dark)}
+  .send-row{display:flex;gap:10px;align-items:stretch;margin-top:14px}
+  .send-row .primary{flex:1 1 auto;width:auto;margin-top:0;font-size:16px;padding:16px 6px}
+  .call-btn{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:4px;
+    padding:0 10px;min-height:58px;border-radius:14px;
+    border:2px solid var(--brand);background:#fff;color:var(--brand-dark);
+    font:inherit;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;
+  }
+  .call-btn:active{background:var(--soft)}
 </style>
 </head>
 <body>
@@ -160,6 +191,14 @@
     <h1>🧺 <span class="shop-name" id="shopName"></span></h1>
     <div class="sub">اطلب هدومك وسيبها علينا</div>
   </div>
+  <div class="shop-meta">
+    <div class="hours-line" id="shopHours"></div>
+    <div class="addr-line">
+      <span id="shopAddr"></span>
+      <a class="map-link hidden" id="mapBtn" href="#" target="_blank" rel="noopener">📍 افتح الموقع على الخريطة</a>
+    </div>
+  </div>
+  <p class="closed-banner hidden" id="cClosed">🔒 المحل مقفول دلوقتي — طلبك هيتنفذ أول ما يفتح.</p>
 </header>
 
 <main>
@@ -187,6 +226,9 @@
       <h2>طلبك</h2>
       <ul class="lines" id="cLines"></ul>
       <p class="hint hidden" id="cEmpty">مفيش بنود لسه. اختار قطعة وخدمة واضغط «أضف للطلب».</p>
+
+      <div class="fee-row hidden" id="cFreeRow"><span>البنود</span><strong>ببلاش 🎉</strong></div>
+      <div class="fee-row hidden" id="cFeeRow"><span>التوصيل</span><strong id="cFee">15 ج.م</strong></div>
 
       <div class="total"><span>الإجمالي</span><strong id="cTotal">0 ج.م</strong></div>
 
@@ -230,7 +272,10 @@
 
     <div class="card">
       <p class="banner hidden" id="cNoShop">المحل لسه مظبطش رقم الواتساب، فمش هينفع تبعت الطلب دلوقتي.</p>
-      <button class="primary" id="cSendBtn" type="button"><span class="wa-ico">💬</span> ابعت الطلب على واتساب</button>
+      <div class="send-row">
+        <button class="primary" id="cSendBtn" type="button"><span class="wa-ico">💬</span> ابعت الطلب على واتساب</button>
+        <a class="call-btn hidden" id="cCallBtn" href="#" aria-label="اتصل بالمحل">📞 اتصل بالمحل</a>
+      </div>
       <button class="ghost" id="cCopyMsgBtn" type="button">نسخ رسالة الطلب</button>
       <p class="note" id="cSendNote">الرسالة بتفتح في واتساب على رقم المحل، وانت اللي بتضغط إرسال.</p>
     </div>
@@ -247,6 +292,16 @@
 /* ====== إعدادات المحل — التغيير من هنا وبس ====== */
 var SHOP_NAME = "المكوجي";
 var SHOP_WA   = "201010514811";
+
+/* عنوان المحل — اكتبه هنا (الشارع والمنطقة). لو سايبه فاضي، سطر العنوان والزرار بيختفوا. */
+var SHOP_ADDR = "اكتب عنوان المحل هنا";
+
+/* مواعيد العمل بالساعة (٢٤ ساعة): 9 = ٩ الصبح، 23 = ١١ بالليل */
+var OPEN_TIME  = 9;
+var CLOSE_TIME = 23;
+
+/* سعر التوصيل بالجنيه — بيتحسب بس لو العميل اختار «توصيل» */
+var DELIVERY_FEE = 15;
 
 /* ================= البيانات ================= */
 var TYPES = [
@@ -340,9 +395,28 @@ function relDay(d){
   return "بعد " + n + " أيام";
 }
 
-/* مواعيد العمل: ٩ صباحًا حتى ٩ مساءً */
+/* ================= مواعيد العمل ================= */
+var AR_DIGITS = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+function arNum(n){
+  return String(n).split("").map(function(c){ return AR_DIGITS[+c] || c; }).join("");
+}
+function hourLabel(h){
+  var m = ((h % 24) + 24) % 24;
+  var suffix = (m < 12) ? "ص" : "م";
+  var hh = m % 12;
+  if(hh === 0) hh = 12;
+  return arNum(hh) + " " + suffix;
+}
+function hoursText(){ return "مفتوح من " + hourLabel(OPEN_TIME) + " إلى " + hourLabel(CLOSE_TIME); }
+function isOpenNow(){
+  var now = new Date();
+  var h = now.getHours() + now.getMinutes() / 60;
+  return h >= OPEN_TIME && h < CLOSE_TIME;
+}
+
+/* مواعيد العمل: من OPEN_TIME لحد CLOSE_TIME */
 function snapToWorkHours(d){
-  var OPEN = 9, CLOSE = 21;
+  var OPEN = OPEN_TIME, CLOSE = CLOSE_TIME;
   var h = d.getHours();
   if(h >= OPEN && h < CLOSE){
     d.setSeconds(0,0);
@@ -503,6 +577,14 @@ function persistCust(){
 function currentFree(){ var info = loyalInfo(cust.phone); return !!(info && info.free); }
 function currentTotal(){ return (cLines.length && currentFree()) ? 0 : totalFor(cLines); }
 
+/* التوصيل بيتحسب بس لو فيه بنود والعميل اختار توصيل */
+function deliveryFee(){
+  if(!cLines.length) return 0;
+  if(cust.mode !== "delivery") return 0;
+  var f = Number(DELIVERY_FEE);
+  return (isFinite(f) && f > 0) ? f : 0;
+}
+
 function custMessage(){
   var d = readyDateFor(cLines);
   var free = currentFree();
@@ -514,7 +596,11 @@ function custMessage(){
     out.push(t.name + " — " + s.name + " — العدد " + l.qty + " — " + money(priceOf(l.type, l.service) * l.qty));
   });
   out.push("----------------");
-  out.push("الإجمالي: " + (free ? "0 ج.م (الطلب الـ11 ببلاش 🎉)" : money(totalFor(cLines))));
+  var fee = deliveryFee();
+  if(fee > 0) out.push("التوصيل: " + money(fee));
+  var grand = (free ? 0 : totalFor(cLines)) + fee;
+  if(free) out.push("الإجمالي: " + money(grand) + " (الطلب الـ11 ببلاش 🎉)");
+  else out.push("الإجمالي: " + money(grand));
   out.push("الاستلام المتوقع: " + fmtDate(d) + " — " + fmtTime(d));
   out.push("----------------");
   out.push("الاسم: " + cust.name.trim());
@@ -645,10 +731,16 @@ function renderCustLines(){
     ul.appendChild(li);
   });
 
-  if(cLines.length && currentFree()){
+  var fee = deliveryFee();
+  var freeNow = cLines.length && currentFree();
+  el("cFeeRow").classList.toggle("hidden", fee <= 0);
+  el("cFee").textContent = money(fee);
+  el("cFreeRow").classList.toggle("hidden", !(freeNow && fee > 0));
+
+  if(freeNow && fee <= 0){
     el("cTotal").innerHTML = "<span style='font-size:15px;color:#166534'>ببلاش 🎉</span> 0 ج.م";
   } else {
-    el("cTotal").textContent = money(totalFor(cLines));
+    el("cTotal").textContent = money((freeNow ? 0 : totalFor(cLines)) + fee);
   }
 
   var box = el("cReadyBox");
@@ -670,7 +762,7 @@ function renderCustMode(){
     b.type = "button";
     b.className = "chip" + (m.id === cust.mode ? " on" : "");
     b.textContent = m.name;
-    b.onclick = function(){ cust.mode = m.id; renderCustMode(); persistCust(); };
+    b.onclick = function(){ cust.mode = m.id; renderCustMode(); renderCustLines(); persistCust(); };
     wrap.appendChild(b);
   });
   el("cAddrWrap").classList.toggle("hidden", cust.mode !== "delivery");
@@ -694,6 +786,26 @@ function renderLoyalty(){
 
 function renderRepeat(){
   el("cRepeatBtn").classList.toggle("hidden", hist.length === 0);
+}
+
+function renderShopMeta(){
+  el("shopHours").textContent = hoursText();
+  el("shopAddr").textContent = SHOP_ADDR || "";
+
+  var addr = String(SHOP_ADDR || "").trim();
+  var map = el("mapBtn");
+  if(addr){
+    map.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr);
+    map.classList.remove("hidden");
+  } else {
+    map.classList.add("hidden");
+  }
+
+  el("cClosed").classList.toggle("hidden", isOpenNow());
+
+  var call = el("cCallBtn");
+  call.href = "tel:+" + shopWa();
+  call.classList.toggle("hidden", !shopReady());
 }
 
 function renderShopNotice(){
@@ -769,6 +881,8 @@ el("cAddr").oninput = function(){ cust.addr = this.value; persistCust(); };
 /* ================= التشغيل ================= */
 el("shopName").textContent = SHOP_NAME;
 document.title = SHOP_NAME + " — اطلب";
+renderShopMeta();
+setInterval(function(){ renderShopMeta(); }, 60000);
 
 renderCustChips();
 renderCustHint();
