@@ -311,6 +311,29 @@ function generate(){
   return {cfg: cfg, html: r.html, checks: checks};
 }
 
+function showCode(cfg, code){
+  var box = $("codePanel");
+  if(!box) return;
+  $("codeText").textContent = code;
+  var in30 = new Date(Date.now() + 30 * 86400000);
+  var until = ShopBuilder.ymdLocal(in30);
+  $("codeNote").textContent = "كود تجربة ٧ أيام لمحل «" + cfg.name + "» — صالح للاستخدام لحد " + until +
+    "، والـ٧ أيام بتبدأ من لحظة ما تحطه في الموقع (مش من النهاردة). الكود ده بيفتح نسخة المحل دي بس.";
+  $("longerWa").href = "https://wa.me/201010514811?text=" + encodeURIComponent("عايز اشتراك أطول لموقع: " + cfg.name);
+  box.style.display = "block";
+}
+
+function copyCode(){
+  var t = $("codeText").textContent;
+  if(!t) return;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){ flash("الكود اتنسخ ✅", "ok"); })
+      .catch(function(){ flash("النسخ مش شغال — علّم على الكود وانسخه بإيدك", "err"); });
+  } else {
+    flash("علّم على الكود وانسخه بإيدك", "info");
+  }
+}
+
 function showChecks(checks){
   var ul = $("checks");
   ul.innerHTML = "";
@@ -329,8 +352,9 @@ function doPreview(){
     showChecks(out.checks);
     $("frameBox").style.display = "block";
     $("preview").srcdoc = out.html;
-    flash("دي معاينة موقعك — اسحب جوه الموبايل عشان تشوف باقي الصفحة", "ok");
+    flash("دي معاينة موقعك — هتلاقي شاشة القفل، وكود التفعيل ظهر تحت. اسحب جوه الموبايل عشان تشوف باقي الصفحة.", "ok");
     $("frameBox").scrollIntoView({behavior:"smooth", block:"center"});
+    return ShopBuilder.makeCode(out.cfg.name, 7).then(function(code){ showCode(out.cfg, code); });
   } catch(e){
     flash(e.message, "err");
   }
@@ -350,7 +374,8 @@ function doDownload(){
     a.click();
     document.body.removeChild(a);
     setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-    flash("نزل ملف index.html — ارفعه على GitHub Pages وابعت اللينك لعملائك. (" + Math.round(out.html.length/1024) + " كيلوبايت)", "ok");
+    flash("نزل ملف index.html (" + Math.round(out.html.length/1024) + " كيلوبايت) — ارفعه على GitHub Pages، وبعدها افتح اللينك واكتب كود التفعيل اللي تحت.", "ok");
+    ShopBuilder.makeCode(out.cfg.name, 7).then(function(code){ showCode(out.cfg, code); });
   } catch(e){
     flash(e.message, "err");
   }
@@ -434,6 +459,7 @@ function init(){
     renderItems(); save();
     flash("اتضافت " + rows.length + " صنف", "ok");
   };
+  $("copyCode").onclick = copyCode;
   $("previewBtn").onclick = doPreview;
   $("barPreview").onclick = doPreview;
   $("downloadBtn").onclick = doDownload;
@@ -444,19 +470,19 @@ function init(){
   updatePublish();
 
   setState("بيحمّل القالب…");
-  fetch("shop-template.html", {cache:"no-store"})
+  fetch("shop-template-locked.html", {cache:"no-store"})
     .then(function(r){
       if(!r.ok) throw new Error("HTTP " + r.status);
       return r.text();
     })
     .then(function(txt){
-      if(txt.indexOf("@@SHOP-START@@") < 0) throw new Error("الملف اللي رجع مش قالب الموقع");
+      if(txt.indexOf("@@SHOP-START@@") < 0 || txt.indexOf("@@SHOPNAME@@") < 0) throw new Error("الملف اللي رجع مش قالب الموقع المقفول");
       TEMPLATE = txt;
       setState("جاهز");
       flash("القالب محمّل — املا بياناتك واضغط «معاينة» أو «نزّل موقعك».", "info");
     })
     .catch(function(e){
-      TPL_ERR = "مش قادر أحمّل قالب الموقع (shop-template.html): " + e.message +
+      TPL_ERR = "مش قادر أحمّل قالب الموقع (shop-template-locked.html): " + e.message +
         " — لازم الصفحة تتفتح من لينك الموقع، مش ملف على الجهاز.";
       setState("القالب مش محمّل");
       flash(TPL_ERR, "err");
