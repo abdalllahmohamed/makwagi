@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122a3b">
+  <meta name="description" content="نماذج مواقع تجريبية وخرائط GIS وقوالب رقمية قيد التجهيز.">
+  <title>معرض أعمال رقمية</title>
+  <style>
+    :root{color-scheme:light;--ink:#172c3b;--ink-soft:#4e606d;--teal:#188f84;--teal-dark:#117369;--sand:#f4f1eb;--paper:#fff;--line:#dce3e4;--gold:#e7ad4d;--shadow:0 16px 42px rgba(18,42,59,.08)}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--sand);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+    a{color:inherit}
+    img{max-width:100%;display:block}
+    .skip{position:absolute;top:-60px;right:12px;background:#fff;padding:10px 14px;border-radius:8px;z-index:5}
+    .skip:focus{top:12px}
+    .wrap{width:min(1120px,calc(100% - 32px));margin-inline:auto}
+    .site-header{background:var(--ink);color:#f7f8f6;border-bottom:4px solid var(--teal)}
+    .bar{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:800;letter-spacing:.01em}
+    .brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--teal);color:white;font-size:15px;direction:ltr}
+    .nav{display:flex;gap:22px;align-items:center;font-size:14px}
+    .nav a{text-decoration:none;color:#dce7e8}
+    .nav a:hover,.nav a:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:5px}
+    .hero{padding:54px 0 46px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(240px,.8fr);gap:36px;align-items:center}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--teal-dark);background:#e4f1ed;border:1px solid #c6e1db;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+    h1{font-size:clamp(30px,5vw,52px);line-height:1.25;letter-spacing:-.035em;margin:16px 0 14px}
+    .hero p{max-width:660px;margin:0;color:var(--ink-soft);font-size:17px}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+    .button{min-height:48px;display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:750;border:1px solid transparent;transition:transform .15s ease,background .15s ease}
+    .button:hover{transform:translateY(-2px)}
+    .button-primary{background:var(--teal);color:white}
+    .button-primary:hover{background:var(--teal-dark)}
+    .button-secondary{background:#fff;border-color:var(--line)}
+    .hero-card{position:relative;min-height:215px;border-radius:24px;background:linear-gradient(145deg,#173448,#0f2434);color:#fff;padding:26px;box-shadow:var(--shadow);overflow:hidden}
+    .hero-card:before,.hero-card:after{content:"";position:absolute;border:1px solid rgba(95,202,183,.45);border-radius:50%;width:210px;height:210px;left:-55px;bottom:-125px}
+    .hero-card:after{width:130px;height:130px;left:-14px;bottom:-85px}
+    .mini-label{color:#83d6c6;font-size:12px;letter-spacing:.07em}
+    .hero-card h2{font-size:23px;margin:18px 0 6px;line-height:1.35}
+    .hero-card p{color:#d3e0e2;font-size:14px;margin:0;max-width:280px}
+    .section{padding:28px 0 20px;scroll-margin-top:16px}
+    .section-head{display:flex;justify-content:space-between;gap:18px;align-items:end;margin-bottom:18px}
+    .section-head h2{font-size:clamp(23px,3vw,32px);line-height:1.3;margin:0;letter-spacing:-.02em}
+    .section-head p{color:var(--ink-soft);margin:4px 0 0;font-size:14px}
+    .badge-count{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink-soft)}
+    .showcase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+    .card-media{background:#e8edef;aspect-ratio:800/460;overflow:hidden}
+    .card-media img{width:100%;height:100%;object-fit:contain}
+    .card-body{padding:17px 18px 19px}
+    .card h3{font-size:18px;line-height:1.4;margin:0 0 7px}
+    .card p{margin:0;color:var(--ink-soft);font-size:14px}
+    .tag{display:inline-block;margin-top:12px;color:var(--teal-dark);font-size:12px;font-weight:750}
+    .feature{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:22px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;box-shadow:var(--shadow)}
+    .feature h3{font-size:21px;margin:0 0 5px}
+    .feature p{color:var(--ink-soft);margin:0;font-size:14px;max-width:680px}
+    .feature-mark{flex:0 0 auto;width:64px;height:64px;border-radius:18px;background:#e1f0ed;color:var(--teal-dark);display:grid;place-items:center;font-size:27px}
+    .feature .button{grid-column:2;grid-row:1 / span 2;min-width:150px}
+    .template-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .template-card{min-height:148px;background:#fff;border:1px dashed #aebdc0;border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:space-between}
+    .template-card h3{margin:0;font-size:17px}
+    .template-card p{margin:7px 0 0;color:var(--ink-soft);font-size:13px}
+    .template-status{align-self:flex-start;margin-top:15px;background:#f5ecda;color:#76551c;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+    .footnote{margin-top:14px;color:#61727c;font-size:12px}
+    .site-footer{margin-top:42px;background:var(--ink);color:#d7e2e4;padding:22px 0;font-size:13px}
+    .site-footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    @media(max-width:760px){
+      .hero{grid-template-columns:1fr;gap:24px;padding:38px 0 32px}
+      .hero-card{min-height:178px}
+      .showcase{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .template-grid{grid-template-columns:1fr}
+    }
+    @media(max-width:520px){
+      .wrap{width:min(100% - 24px,1120px)}
+      .bar{min-height:64px;align-items:flex-start;padding:12px 0;flex-direction:column;gap:8px}
+      .nav{width:100%;gap:18px;overflow:auto;padding-bottom:2px;white-space:nowrap;font-size:13px}
+      .hero p{font-size:15px}
+      .actions{display:grid;grid-template-columns:1fr}
+      .button{width:100%}
+      .section{padding-top:24px}
+      .section-head{align-items:flex-start;flex-direction:column;gap:8px}
+      .showcase{grid-template-columns:1fr;gap:14px}
+      .card-body{padding:15px}
+      .feature{grid-template-columns:48px minmax(0,1fr);gap:12px;padding:17px}
+      .feature-mark{width:48px;height:48px;border-radius:14px;font-size:23px;grid-column:1;grid-row:1}
+      .feature-copy{grid-column:2;grid-row:1}
+      .feature h3{font-size:19px}
+      .feature .button{grid-column:1 / -1;grid-row:2}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button{transition:none}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">تخطى إلى المحتوى</a>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="#top" aria-label="معرض الأعمال">
+        <span class="brand-mark" aria-hidden="true">AM</span>
+        <span>معرض أعمال رقمية</span>
+      </a>
+      <nav class="nav" aria-label="التنقل">
+        <a href="#web">موقع تجريبي</a>
+        <a href="#maps">خرائط GIS</a>
+        <a href="#templates">قوالب رقمية</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <section class="hero" id="top" aria-labelledby="page-title">
+      <div>
+        <span class="eyebrow">نماذج مواقع وخرائط وقوالب</span>
+        <h1 id="page-title">أعمال رقمية بتصميم عملي وواضح</h1>
+        <p>معرض مختصر لنموذج متجر قابل للعرض وثلاث خرائط GIS. القوالب الرقمية قيد التجهيز، وستضاف معايناتها عند اكتمالها.</p>
+        <div class="actions">
+          <a class="button button-primary" href="#web">شاهد موقع المتجر</a>
+          <a class="button button-secondary" href="#maps">تصفح الخرائط</a>
+        </div>
+      </div>
+      <div class="hero-card" aria-label="معرض نماذج تصميم">
+        <span class="mini-label">DIGITAL WORK SAMPLES</span>
+        <h2>تفاصيل سهلة للمعاينة</h2>
+        <p>واجهات عربية متوافقة مع الهاتف، وخرائط مصممة لعرض البيانات بوضوح.</p>
+      </div>
+    </section>
+
+    <section class="section" id="web" aria-labelledby="web-title">
+      <div class="section-head">
+        <div><h2 id="web-title">موقع متجر تجريبي</h2><p>نموذج تفاعلي من صفحة الطلب وتفاصيل المحل.</p></div>
+        <span class="badge-count">معاينة مباشرة</span>
+      </div>
+      <article class="feature">
+        <div class="feature-mark" aria-hidden="true">✦</div>
+        <div class="feature-copy">
+          <h3>مغسلة الياسمين</h3>
+          <p>واجهة افتراضية لعرض اختيار نوع الملابس والخدمة وحساب سعر نموذجي. صفحة التجربة لا ترسل طلبات ولا تستخدم بيانات اتصال حقيقية.</p>
+        </div>
+        <a class="button button-primary" href="demo.html">افتح المعاينة</a>
+      </article>
+    </section>
+
+    <section class="section" id="maps" aria-labelledby="maps-title">
+      <div class="section-head">
+        <div><h2 id="maps-title">خرائط GIS</h2><p>ثلاث معاينات خرائط ثابتة لموضوعات سكانية وجغرافية.</p></div>
+        <span class="badge-count">٣ خرائط</span>
+      </div>
+      <div class="showcase">
+        <article class="card">
+          <a class="card-media" href="sample-1-egypt-cities.png" target="_blank" rel="noopener" aria-label="فتح خريطة توزيع المدن الرئيسية في مصر بحجمها الكامل">
+            <img src="sample-1-egypt-cities.png" alt="خريطة مصر توضح توزيع المدن الرئيسية برموز دائرية يتناسب حجمها مع عدد السكان" width="800" height="460" loading="lazy">
+          </a>
+          <div class="card-body"><h3>توزيع المدن الرئيسية في مصر</h3><p>خريطة رموز تناسبية مع إبراز المدن على امتداد وادي النيل.</p><span class="tag">خريطة موضوعية · مصر</span></div>
+        </article>
+        <article class="card">
+          <a class="card-media" href="sample-2-arab-population.png" target="_blank" rel="noopener" aria-label="فتح خريطة عدد سكان الدول العربية بحجمها الكامل">
+            <img src="sample-2-arab-population.png" alt="خريطة للدول العربية بتدرج لوني يبين فئات عدد السكان" width="800" height="460" loading="lazy">
+          </a>
+          <div class="card-body"><h3>عدد سكان الدول العربية</h3><p>خريطة تدرج لوني لمقارنة فئات السكان بين الدول العربية.</p><span class="tag">خريطة تدرج لوني · العالم العربي</span></div>
+        </article>
+        <article class="card">
+          <a class="card-media" href="sample-3-egypt-density.png" target="_blank" rel="noopener" aria-label="فتح خريطة الكثافة السكانية في مصر بحجمها الكامل">
+            <img src="sample-3-egypt-density.png" alt="خريطة لمحافظات مصر مصنفة حسب الكثافة السكانية" width="800" height="460" loading="lazy">
+          </a>
+          <div class="card-body"><h3>الكثافة السكانية في مصر</h3><p>خريطة مصنفة للمقارنة بين كثافات المحافظات المصرية.</p><span class="tag">خريطة كثافة · مصر</span></div>
+        </article>
+      </div>
+      <p class="footnote">مصادر البيانات مذكورة داخل كل خريطة.</p>
+    </section>
+
+    <section class="section" id="templates" aria-labelledby="templates-title">
+      <div class="section-head">
+        <div><h2 id="templates-title">قوالب رقمية</h2><p>هذه الأقسام محجوزة للمعاينات التي يجري إعدادها.</p></div>
+        <span class="badge-count">قيد التجهيز</span>
+      </div>
+      <div class="template-grid">
+        <article class="template-card"><div><h3>قوالب Excel</h3><p>نماذج عملية للاستخدام اليومي.</p></div><span class="template-status">المعاينة قيد التجهيز</span></article>
+        <article class="template-card"><div><h3>قوالب CV</h3><p>نماذج سيرة ذاتية بالعربية والإنجليزية.</p></div><span class="template-status">المعاينة قيد التجهيز</span></article>
+        <article class="template-card"><div><h3>قالب منيو</h3><p>تصميم منيو قابل للتعديل للمطاعم.</p></div><span class="template-status">المعاينة قيد التجهيز</span></article>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap"><span>معرض أعمال رقمية</span><span>نماذج تجريبية ومعاينات GIS</span></div></footer>
+</body>
+</html>
