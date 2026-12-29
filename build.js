@@ -2,6 +2,8 @@
 "use strict";
 
 var $ = function(id){ return document.getElementById(id); };
+/* المفتاح العام للتحقق من الأكواد — جاي من licence-config.js */
+if(window.ShopBuilder && window.ShopBuilder.setPubkey) window.ShopBuilder.setPubkey(window.LICENCE_PUBKEY || "");
 var LS_KEY = "shopgen_draft_v2";
 var TEMPLATE = null, TPL_ERR = "", seq = 1;
 
@@ -311,16 +313,50 @@ function generate(){
   return {cfg: cfg, html: r.html, checks: checks};
 }
 
+function waLink(cfg, kind){
+  var txt = kind === "code" ? "عايز كود تفعيل لموقع: " + cfg.name : "عايز اشتراك أطول لموقع: " + cfg.name;
+  return "https://wa.me/201010514811?text=" + encodeURIComponent(txt);
+}
+/* كود جاهز (من السيرفر أو من أدهم) */
 function showCode(cfg, code){
   var box = $("codePanel");
   if(!box) return;
-  $("codeText").textContent = code;
+  var c = $("codeText");
+  c.textContent = code;
+  c.style.display = "block";
   var in30 = new Date(Date.now() + 30 * 86400000);
-  var until = ShopBuilder.ymdLocal(in30);
-  $("codeNote").textContent = "كود تجربة ٧ أيام لمحل «" + cfg.name + "» — صالح للاستخدام لحد " + until +
-    "، والـ٧ أيام بتبدأ من لحظة ما تحطه في الموقع (مش من النهاردة). الكود ده بيفتح نسخة المحل دي بس.";
-  $("longerWa").href = "https://wa.me/201010514811?text=" + encodeURIComponent("عايز اشتراك أطول لموقع: " + cfg.name);
+  $("codeNote").textContent = "كود التفعيل لمحل «" + cfg.name + "» — صالح للاستخدام لحد " + ShopBuilder.ymdLocal(in30) +
+    "، والمدة بتبدأ من لحظة ما تحطه في الموقع (مش من النهاردة). الكود ده بيفتح نسخة المحل دي بس.";
+  $("longerWa").href = waLink(cfg, "longer");
+  $("longerWa").textContent = "مدة أطول / اشتراك";
   box.style.display = "block";
+}
+/* مفيش كود أوتوماتيك: الموقع بيتفتح بتجربة ٧ أيام، والاشتراك بكود من أدهم */
+function showRequest(cfg){
+  var box = $("codePanel");
+  if(!box) return;
+  var c = $("codeText");
+  c.style.display = "none";
+  $("codeNote").textContent = "موقعك جاهز ومقفول. أول ما تفتحه هتلاقي زرار «جرّب ٧ أيام مجانًا» — التجربة بتبدأ من ساعتها. " +
+    "ولو عايز اشتراك أو مدة أطول، ابعتلنا اسم المحل على واتساب ونجهزلك كود التفعيل.";
+  $("longerWa").href = waLink(cfg, "code");
+  $("longerWa").textContent = "اطلب كود تفعيل على واتساب";
+  box.style.display = "block";
+}
+function issueCode(cfg){
+  var ep = window.LICENCE_SIGN_ENDPOINT || "";
+  if(!ep){ showRequest(cfg); return Promise.resolve(); }
+  return fetch(ep, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({shop: cfg.name, days: 7})
+  }).then(function(r){
+    if(!r.ok) throw new Error("sign " + r.status);
+    return r.json();
+  }).then(function(j){
+    if(!j || !j.code) throw new Error("sign");
+    showCode(cfg, j.code);
+  }).catch(function(){ showRequest(cfg); });
 }
 
 function copyCode(){
@@ -352,9 +388,9 @@ function doPreview(){
     showChecks(out.checks);
     $("frameBox").style.display = "block";
     $("preview").srcdoc = out.html;
-    flash("دي معاينة موقعك — هتلاقي شاشة القفل، وكود التفعيل ظهر تحت. اسحب جوه الموبايل عشان تشوف باقي الصفحة.", "ok");
+    flash("دي معاينة موقعك — هتلاقي شاشة القفل فيها تجربة ٧ أيام وكود التفعيل. اسحب جوه الموبايل عشان تشوف باقي الصفحة.", "ok");
     $("frameBox").scrollIntoView({behavior:"smooth", block:"center"});
-    return ShopBuilder.makeCode(out.cfg.name, 7).then(function(code){ showCode(out.cfg, code); });
+    return issueCode(out.cfg);
   } catch(e){
     flash(e.message, "err");
   }
@@ -374,8 +410,8 @@ function doDownload(){
     a.click();
     document.body.removeChild(a);
     setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-    flash("نزل ملف index.html (" + Math.round(out.html.length/1024) + " كيلوبايت) — ارفعه على GitHub Pages، وبعدها افتح اللينك واكتب كود التفعيل اللي تحت.", "ok");
-    ShopBuilder.makeCode(out.cfg.name, 7).then(function(code){ showCode(out.cfg, code); });
+    flash("نزل ملف index.html (" + Math.round(out.html.length/1024) + " كيلوبايت) — ارفعه على GitHub Pages، وبعدها افتح اللينك واضغط «جرّب ٧ أيام».", "ok");
+    issueCode(out.cfg);
   } catch(e){
     flash(e.message, "err");
   }
