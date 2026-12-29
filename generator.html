@@ -168,9 +168,9 @@ function endDateFor(amount, unit){
 function daysBetween(a, b){ return Math.round((b.getTime() - a.getTime()) / 86400000) + 1; }
 
 /* ====== توليد كود ====== */
-function makeCode(shop, end, days){
-  /* v2 = تاريخ الانتهاء + عدد الأيام + اسم المحل (نفس صيغة maker.html) */
-  var payload = "v2|" + ymd(end) + "|" + days + "|" + shop;
+function makeCode(shop, days){
+  /* v3 = تاريخ توليد الكود + عدد الأيام + اسم المحل — المدة بتبدأ من لحظة التفعيل */
+  var payload = "v3|" + ymd(midnight(new Date())) + "|" + days + "|" + shop;
   var p64 = bytesToB64u(new TextEncoder().encode(payload));
   return sign(p64).then(function(sig){ return "ADHAM." + p64 + "." + sig; });
 }
@@ -192,7 +192,19 @@ function checkCode(code){
     try { txt = new TextDecoder().decode(b64uToBytes(payload)); }
     catch(e){ throw {kind:"format"}; }
     var f = txt.split("|");
-    /* v1: v1|تاريخ الانتهاء|اسم المحل — v2: v2|تاريخ الانتهاء|عدد الأيام|اسم المحل */
+    /* v1/v2: تاريخ انتهاء مدفوع — v3: تاريخ توليد الكود + عدد أيام من التفعيل */
+    if(f[0] === "v3"){
+      if(f.length < 4 || !/^\d{1,4}$/.test(f[2])) throw {kind:"format"};
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(f[1])) throw {kind:"format"};
+      var d3 = parseInt(f[2], 10);
+      if(!(d3 > 0)) throw {kind:"format"};
+      var shop3 = f.slice(3).join("|").trim();
+      var lastUse = new Date(f[1] + "T23:59:59");
+      if(isNaN(lastUse.getTime())) throw {kind:"format"};
+      lastUse.setDate(lastUse.getDate() + 30);
+      if(lastUse.getTime() <= Date.now()) throw {kind:"expired", expDate:f[1], shop:shop3};
+      return {shop:shop3, expDate:f[1], exp:lastUse, days:d3, trial: d3 <= 7, startOnActivate:true};
+    }
     var days = null;
     if(f[0] === "v2"){
       if(f.length < 4 || !/^\d{1,4}$/.test(f[2])) throw {kind:"format"};
@@ -273,22 +285,24 @@ el("genBtn").onclick = function(){
   var unit = el("unit").value === "day" ? "day" : "month";
   var end = endDateFor(amount, unit);
   var days = daysBetween(midnight(new Date()), end);
+  var usableUntil = addDays(midnight(new Date()), 30);
   setMsg(el("genMsg"), "", "بيولّد…");
-  makeCode(shop, end, days).then(function(code){
+  makeCode(shop, days).then(function(code){
     lastCode = code;
     var expText = arDate(end);
     el("outCode").textContent = code;
     el("outMeta").innerHTML =
       "المحل: <b>" + shop.replace(/[<>]/g, "") + "</b><br>" +
-      "ينتهي: <b>" + expText + "</b> (" + ymd(end) + ")<br>" +
-      "المدة: <b>" + days + " يوم</b>";
+      "المدة: <b>" + days + " يوم</b> — بتبدأ من لحظة التفعيل<br>" +
+      "الكود صالح للاستخدام لحد: <b>" + arDate(usableUntil) + "</b> (" + ymd(usableUntil) + ")";
     el("out").classList.remove("hidden");
     setMsg(el("genMsg"), "ok", "اتولد الكود ✅");
     lastMeta = "كود تفعيل موقع أدهم كلين: " + code + "\n" +
-      "صالح لحد " + expText + " (" + days + " يوم).\n" +
+      "المدة " + days + " يوم، وبتبدأ من أول ما تدخل الكود.\n" +
+      "الكود نفسه صالح للاستخدام لحد " + arDate(usableUntil) + ".\n" +
       "افتح اللينك واكتب الكود في خانة التفعيل:\n" + SITE_URL;
     var arr = readLog();
-    arr.unshift({code:code, shop:shop, expDate:ymd(end), expDateText:expText, days:days, at:Date.now()});
+    arr.unshift({code:code, shop:shop, expDate:ymd(usableUntil), expDateText:arDate(usableUntil), days:days, at:Date.now()});
     writeLog(arr);
     renderLog();
   }).catch(function(){
