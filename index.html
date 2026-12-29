@@ -6,6 +6,19 @@
 <meta name="theme-color" content="#0d7490">
 <meta name="description" content="أدهم كلين — مغسلة ومكوجي. اختار القطعة والخدمة، اعرف السعر فورًا، وابعت طلبك على واتساب.">
 <title>أدهم كلين — اطلب</title>
+<!-- قفل الاشتراك — فحص سريع قبل ما الصفحة ترسم، والتحقق الكامل في سكربت القفل تحت -->
+<script>
+(function(){
+  try{
+    var raw = localStorage.getItem("adham_lic_v1");
+    if(!raw) return;
+    var lic = JSON.parse(raw);
+    if(lic && lic.exp && new Date(lic.exp).getTime() > Date.now()){
+      document.documentElement.className += " lic-ok";
+    }
+  }catch(e){}
+})();
+</script>
 <style>
   :root{
     --brand:#0d7490;
@@ -219,6 +232,10 @@
   .loyal.free .loyal-top,.loyal.free .loyal-msg{color:#166534}
   .loyal.free .loyal-gift{color:#166534;border-color:var(--ok-line)}
   .loyal.free .bar i{background:#15803d}
+  .gift-pick{margin-top:11px;padding-top:10px;border-top:1px dashed var(--brand-line)}
+  .gift-title{font-size:12px;font-weight:800;color:#0369a1;margin-bottom:7px}
+  .gift-note{font-size:11.5px;color:#0c4a6e;margin-top:7px;line-height:1.7}
+  .gift-pick .chip{font-size:12px;padding:6px 10px}
 
   .banner{
     background:var(--warn-bg);border:1.5px solid var(--warn-line);border-radius:12px;color:var(--warn);
@@ -308,9 +325,69 @@
   @media (prefers-reduced-motion:reduce){
     *{transition:none !important;animation:none !important}
   }
+
+  /* ===== شاشة قفل الاشتراك ===== */
+  html:not(.lic-ok) body > *:not(#lockScreen){display:none !important}
+  html.lic-ok #lockScreen{display:none !important}
+  #lockScreen{
+    position:fixed;inset:0;z-index:9999;
+    display:flex;align-items:center;justify-content:center;
+    padding:20px;overflow:auto;
+    background:linear-gradient(160deg,#0d7490 0%,#084a5c 58%,#05303c 100%);
+  }
+  .lock-card{
+    width:100%;max-width:400px;background:#fff;border-radius:20px;
+    padding:26px 22px 20px;text-align:center;
+    box-shadow:0 26px 60px -22px rgba(2,20,27,.7);
+  }
+  .lock-logo{
+    width:56px;height:56px;border-radius:16px;margin:0 auto 12px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--brand-50);border:1.5px solid var(--brand-line);color:var(--brand);
+  }
+  .lock-card h1{font-size:21px;color:var(--brand-700);margin:0 0 5px}
+  .lock-sub{font-size:13.5px;color:var(--muted);line-height:1.75;margin:0 0 18px}
+  .lock-lbl{display:block;text-align:right;font-size:12.5px;font-weight:800;color:var(--ink-2);margin-bottom:6px}
+  .lock-input{
+    width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;
+    background:var(--soft);color:var(--ink);text-align:center;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;letter-spacing:.3px;
+  }
+  .lock-input:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 0 0 4px rgba(13,116,144,.12)}
+  .lock-btn{
+    width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;
+    background:var(--brand);color:#fff;font-size:16px;font-weight:800;
+  }
+  .lock-btn:active{background:var(--brand-600)}
+  .lock-btn[disabled]{opacity:.6;cursor:default}
+  .lock-msg{margin-top:12px;font-size:13px;font-weight:700;line-height:1.7}
+  .lock-msg:empty{display:none}
+  .lock-msg.err{color:var(--danger);background:var(--danger-bg);border:1px solid #fecaca;border-radius:10px;padding:9px 11px}
+  .lock-msg.ok{color:var(--ok-ink);background:var(--ok-bg);border:1px solid var(--ok-line);border-radius:10px;padding:9px 11px}
+  .lock-foot{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.85}
+  .lock-foot a{color:var(--brand);font-weight:800;text-decoration:none}
+
+  /* سطر الاشتراك في الفوتر (بيبان لصاحب المحل بعد التفعيل) */
+  .lic-line{font-size:11.5px;color:var(--muted);margin-top:6px}
+  .lic-line.warn{color:#92400e;font-weight:700}
 </style>
 </head>
 <body>
+<!-- ===== شاشة قفل الاشتراك ===== -->
+<div id="lockScreen">
+  <div class="lock-card" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+    <div class="lock-logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" style="width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><rect x="4.5" y="10.2" width="15" height="10.3" rx="2.4"/><path d="M8 10.2V7.4a4 4 0 0 1 8 0v2.8"/><circle cx="12" cy="15" r="1.3"/><path d="M12 16.3v1.6"/></svg>
+    </div>
+    <h1 id="lockTitle">أدهم كلين</h1>
+    <p class="lock-sub">الموقع مقفول. اكتب كود التفعيل اللي وصلك من صاحب الموقع عشان تفتحه.</p>
+    <label class="lock-lbl" for="lockCode">كود التفعيل</label>
+    <input class="lock-input" id="lockCode" type="text" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ADHAM.xxxxxxx.xxxx">
+    <button class="lock-btn" id="lockBtn" type="button">تفعيل</button>
+    <div class="lock-msg" id="lockMsg" role="status" aria-live="polite"></div>
+    <div class="lock-foot">لو الكود مش شغال أو مدته خلصت، كلّم صاحب الموقع على واتساب <a href="https://wa.me/201010514811">01010514811</a></div>
+  </div>
+</div>
 
 <header class="topbar">
   <div class="wrap topbar-top">
@@ -387,7 +464,7 @@
       <ul class="lines" id="cLines"></ul>
       <p class="hint hidden" id="cEmpty">مفيش بنود لسه. اختار قطعة وخدمة واضغط «أضف للطلب».</p>
 
-      <div class="fee-row hidden" id="cFreeRow"><span>البنود</span><strong>ببلاش 🎉</strong></div>
+      <div class="fee-row hidden" id="cFreeRow"><span>هدية — قطعة واحدة</span><strong id="cFreeVal">0 ج.م</strong></div>
       <div class="fee-row hidden" id="cFeeRow"><span>التوصيل</span><strong id="cFee">15 ج.م</strong></div>
 
       <div class="total"><span>الإجمالي</span><strong id="cTotal">0 ج.م</strong></div>
@@ -422,9 +499,14 @@
 
       <div class="loyal hidden" id="cLoyalBox">
         <div class="loyal-top"><span>كارت العميل الدائم</span><span class="loyal-n" id="cLoyalCount">0 طلب</span></div>
-        <div class="loyal-gift">🎁 القطعة الـ١١ هدية مجانية</div>
+        <div class="loyal-gift">🎁 في الطلب الـ١١: قطعة هدية لحد ٥٠ جنيه — انت اللي بتختارها</div>
         <div class="bar"><i id="cLoyalBar" style="width:0%"></i></div>
         <div class="loyal-msg" id="cLoyalMsg"></div>
+        <div class="gift-pick hidden" id="cGiftPick">
+          <div class="gift-title" id="cGiftTitle">🎁 اختار قطعة هدية (لحد ٥٠ ج.م)</div>
+          <div class="chips" id="cGiftChips"></div>
+          <div class="gift-note" id="cGiftNote"></div>
+        </div>
       </div>
 
       <div class="field-block">
@@ -492,7 +574,7 @@
         </li>
         <li>
           <span class="feat-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="3.2" y="8.4" width="17.6" height="3.9" rx="1.1"/><path d="M5 12.3v7.2a1.1 1.1 0 0 0 1.1 1.1h11.8A1.1 1.1 0 0 0 19 19.5v-7.2"/><path d="M12 8.4v12.2"/><path d="M12 8.4S10.6 3.2 8.2 3.2a2.1 2.1 0 0 0 0 5.2Z"/><path d="M12 8.4s1.4-5.2 3.8-5.2a2.1 2.1 0 0 1 0 5.2Z"/></svg></span>
-          <div><div class="feat-t">كارت العميل الدائم</div><div class="feat-d">كل ١٠ طلبات، والقطعة الـ١١ هدية مجانية — بيتحسب لوحده على رقمك.</div></div>
+          <div><div class="feat-t">كارت العميل الدائم</div><div class="feat-d">كل ١٠ طلبات، وتاخد قطعة هدية لحد ٥٠ جنيه في الطلب الـ١١ — بيتحسب لوحده على رقمك.</div></div>
         </li>
         <li>
           <span class="feat-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M13.2 2.6 4.8 13.6h6.1L9.4 21.4 19 9.9h-6.2z"/></svg></span>
@@ -542,14 +624,167 @@
   <footer>
     <div><span>أدهم كلين</span><span class="sep">·</span><span>شغال بدون إنترنت</span></div>
     <div class="line2">المواعيد تقديرية وبتتأكد من المحل</div>
+    <div class="lic-line" id="licPanel" hidden></div>
   </footer>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+/* ===== قفل الاشتراك — التحقق من كود التفعيل جوه المتصفح =====
+   الكود بيشيل جواه تاريخ الانتهاء واسم المحل، وموقّع HMAC-SHA256 بمفتاح سري.
+   أي تعديل على الكود من غير المفتاح بيترفض. */
 (function(){
 "use strict";
+
+var LIC_KEY  = "adham_lic_v1";
+var SIG_LEN  = 20;
+var KEY_PARTS = ["qRtJ2VfgrRc","5RC4s9vhvb4","P9SLiblq6BY","CYtXywWsl_Q"];
+
+function b64uToBytes(str){
+  var s = String(str).replace(/-/g, "+").replace(/_/g, "/");
+  while(s.length % 4) s += "=";
+  var bin = atob(s), out = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function bytesToB64u(bytes){
+  var bin = "";
+  for(var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function licenceKeyBytes(){ return new TextEncoder().encode(KEY_PARTS.join("")); }
+
+function readLicence(){
+  try{
+    var raw = localStorage.getItem(LIC_KEY);
+    if(!raw) return null;
+    var o = JSON.parse(raw);
+    if(!o || !o.exp) return null;
+    if(!(new Date(o.exp).getTime() > Date.now())) return null;
+    return o;
+  }catch(e){ return null; }
+}
+function arDate(d){
+  try { return d.toLocaleDateString("ar-EG-u-nu-latn", {day:"numeric", month:"long", year:"numeric"}); }
+  catch(e){ return d.toISOString().slice(0, 10); }
+}
+function daysLeft(exp){
+  return Math.max(0, Math.ceil((new Date(exp).getTime() - Date.now()) / 86400000));
+}
+
+/* سطر الاشتراك في الفوتر: اسم المحل + تاريخ الانتهاء + فاضل كام يوم */
+function renderLicPanel(lic){
+  var box = document.getElementById("licPanel");
+  if(!box || !lic) return;
+  var left = daysLeft(lic.exp);
+  var shop = String(lic.shop || "المحل").replace(/[<>]/g, "");
+  box.textContent = "🔒 اشتراك " + shop + " · ساري لحد " + arDate(new Date(lic.exp)) + " · فاضل " + left + " يوم";
+  box.classList.toggle("warn", left <= 5);
+  box.hidden = false;
+}
+
+/* التحقق من كود مكتوب — بيرجع {shop, expDate, exp} أو يرفض بكود نوعه */
+function checkCode(code){
+  var clean = String(code || "").replace(/\s+/g, "");
+  if(!clean) return Promise.reject({kind:"empty"});
+  var parts = clean.split(".");
+  if(parts.length !== 3) return Promise.reject({kind:"format"});
+  if(parts[0].toUpperCase() !== "ADHAM") return Promise.reject({kind:"format"});
+  var payload = parts[1];
+  var sig = parts[2].replace(/[^A-Za-z0-9_-]/g, "");
+  if(!payload || sig.length !== SIG_LEN) return Promise.reject({kind:"format"});
+  if(!(window.crypto && window.crypto.subtle)) return Promise.reject({kind:"nocrypto"});
+
+  var enc = new TextEncoder();
+  return window.crypto.subtle
+    .importKey("raw", licenceKeyBytes(), {name:"HMAC", hash:"SHA-256"}, false, ["sign"])
+    .then(function(key){ return window.crypto.subtle.sign("HMAC", key, enc.encode(payload)); })
+    .then(function(mac){
+      var expect = bytesToB64u(new Uint8Array(mac)).slice(0, SIG_LEN);
+      var same = expect.length === sig.length;
+      for(var i = 0; i < expect.length; i++){ if(expect.charAt(i) !== sig.charAt(i)) same = false; }
+      if(!same) throw {kind:"wrong"};
+
+      var txt;
+      try { txt = new TextDecoder().decode(b64uToBytes(payload)); }
+      catch(e){ throw {kind:"format"}; }
+      var f = txt.split("|");
+      if(f.length < 3 || f[0] !== "v1") throw {kind:"format"};
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(f[1])) throw {kind:"format"};
+      var exp = new Date(f[1] + "T23:59:59");
+      if(isNaN(exp.getTime())) throw {kind:"format"};
+      if(exp.getTime() <= Date.now()) throw {kind:"expired"};
+      return {shop: f.slice(2).join("|").trim(), expDate: f[1], exp: exp.toISOString()};
+    });
+}
+
+var lic = readLicence();
+window.__licenceLocked = !lic;
+renderLicPanel(lic);
+
+if(!lic){
+  var input = document.getElementById("lockCode");
+  var btn   = document.getElementById("lockBtn");
+  var msg   = document.getElementById("lockMsg");
+
+  var MSGS = {
+    empty:    "اكتب كود التفعيل الأول.",
+    format:   "الكود مش مكتمل — اتأكد إنك نسخت الكود كله زي ما وصلك.",
+    wrong:    "الكود ده مش صحيح — راجع الكود اللي وصلك من صاحب الموقع.",
+    expired:  "الكود ده انتهت مدته — محتاج كود جديد من صاحب الموقع.",
+    nocrypto: "المتصفح ده مش قادر يتحقق من الكود. افتح اللينك من Chrome أو Safari.",
+    store:    "المتصفح مش بيسمح بالتخزين — اسمح بالكوكيز والتخزين وجرب تاني."
+  };
+
+  var showMsg = function(kind, text){
+    msg.className = "lock-msg" + (kind ? " " + kind : "");
+    msg.textContent = text || "";
+  };
+
+  var submit = function(){
+    var code = input.value;
+    if(!String(code).trim()){ showMsg("err", MSGS.empty); input.focus(); return; }
+    btn.disabled = true;
+    showMsg("", "بيتحقق من الكود…");
+    checkCode(code).then(function(res){
+      try{
+        localStorage.setItem(LIC_KEY, JSON.stringify({
+          shop: res.shop, exp: res.exp, expDate: res.expDate,
+          code: String(code).replace(/\s+/g, ""), at: Date.now()
+        }));
+      }catch(e){
+        btn.disabled = false;
+        showMsg("err", MSGS.store);
+        return;
+      }
+      showMsg("ok", "تم التفعيل ✅ الموقع فتح لحد " + arDate(new Date(res.exp)) + " — بنحدّث الصفحة…");
+      setTimeout(function(){ location.reload(); }, 900);
+    }).catch(function(err){
+      btn.disabled = false;
+      showMsg("err", MSGS[(err && err.kind) || "wrong"] || MSGS.wrong);
+      input.focus();
+      try { input.select(); } catch(e){}
+    });
+  };
+
+  if(input && btn && msg){
+    btn.onclick = submit;
+    input.addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); submit(); }
+    });
+    setTimeout(function(){ try { input.focus(); } catch(e){} }, 300);
+  }
+}
+})();
+</script>
+
+<script>
+(function(){
+"use strict";
+
+/* ====== قفل الاشتراك: لو الموقع مقفول، التطبيق مبيشتغلش ====== */
+if(window.__licenceLocked){ return; }
 
 /* ====== إعدادات المحل — التغيير من هنا وبس ====== */
 var SHOP_NAME = "أدهم كلين";
@@ -796,7 +1031,8 @@ function recordOrder(free){
     mode:cust.mode,
     addr:cust.addr.trim(),
     lines:cLines.map(function(l){ return {type:l.type, service:l.service, qty:l.qty, price:priceOf(l.type, l.service)}; }),
-    total:free ? 0 : totalFor(cLines),
+    total:free ? Math.max(0, totalFor(cLines) - giftValue()) : totalFor(cLines),
+    gift:free ? giftValue() : 0,
     free:free,
     key:key,
     createdAt:Date.now()
@@ -808,7 +1044,7 @@ function recordOrder(free){
 var MODES = [{id:"pickup", name:"استلام من المحل"}, {id:"delivery", name:"توصيل"}];
 var cSel = {type:TYPES[0].id, service:SERVICES[0].id, qty:1};
 var cLines = [];
-var cust = {name:"", phone:"", mode:"pickup", addr:""};
+var cust = {name:"", phone:"", mode:"pickup", addr:"", gift:null};
 
 (function loadCust(){
   var s = load(LS_CUST);
@@ -829,15 +1065,39 @@ var cust = {name:"", phone:"", mode:"pickup", addr:""};
   if(typeof s.phone === "string") cust.phone = s.phone;
   if(s.mode === "delivery" || s.mode === "pickup") cust.mode = s.mode;
   if(typeof s.addr === "string") cust.addr = s.addr;
+  if(s.gift && typeById(s.gift.type) && serviceById(s.gift.service)) cust.gift = {type:s.gift.type, service:s.gift.service};
 })();
 
 function persistCust(){
-  save(LS_CUST, {lines:cLines, sel:cSel, name:cust.name, phone:cust.phone, mode:cust.mode, addr:cust.addr});
+  save(LS_CUST, {lines:cLines, sel:cSel, name:cust.name, phone:cust.phone, mode:cust.mode, addr:cust.addr, gift:cust.gift});
 }
 
 /* ================= رسالة الطلب ================= */
 function currentFree(){ var info = loyalInfo(cust.phone); return !!(info && info.free); }
-function currentTotal(){ return (cLines.length && currentFree()) ? 0 : totalFor(cLines); }
+
+/* الهدية: قطعة واحدة يختارها العميل بحد أقصى ٥٠ جنيه في الطلب الـ١١ */
+var GIFT_MAX = 50;
+function giftOptions(){
+  var out = [];
+  cLines.forEach(function(l){
+    var u = priceOf(l.type, l.service);
+    if(u > 0 && u <= GIFT_MAX) out.push({type:l.type, service:l.service, unit:u});
+  });
+  return out;
+}
+function pickedGift(){
+  if(!cLines.length || !currentFree() || !cust.gift) return null;
+  for(var i = 0; i < cLines.length; i++){
+    var l = cLines[i];
+    if(l.type === cust.gift.type && l.service === cust.gift.service){
+      var u = priceOf(l.type, l.service);
+      return (u > 0 && u <= GIFT_MAX) ? {type:l.type, service:l.service, unit:u} : null;
+    }
+  }
+  return null;
+}
+function giftValue(){ var g = pickedGift(); return g ? g.unit : 0; }
+function currentTotal(){ return Math.max(0, totalFor(cLines) - giftValue()); }
 
 /* التوصيل بيتحسب بس لو فيه بنود والعميل اختار توصيل */
 function deliveryFee(){
@@ -859,9 +1119,12 @@ function custMessage(){
   });
   out.push("----------------");
   var fee = deliveryFee();
+  var gift = free ? giftValue() : 0;
+  if(gift > 0) out.push("هدية كارت العميل الدائم (قطعة واحدة): -" + money(gift));
+  else if(free) out.push("هدية كارت العميل الدائم: لسه مختارتش قطعة (لحد ٥٠ ج.م)");
   if(fee > 0) out.push("التوصيل: " + money(fee));
-  var grand = (free ? 0 : totalFor(cLines)) + fee;
-  if(free) out.push("الإجمالي: " + money(grand) + " (الطلب الـ11 ببلاش 🎉)");
+  var grand = Math.max(0, totalFor(cLines) - gift) + fee;
+  if(gift > 0) out.push("الإجمالي: " + money(grand) + " (فيه قطعة هدية 🎁)");
   else out.push("الإجمالي: " + money(grand));
   out.push("الاستلام المتوقع: " + fmtDate(d) + " — " + fmtTime(d));
   out.push("----------------");
@@ -999,16 +1262,12 @@ function renderCustLines(){
   });
 
   var fee = deliveryFee();
-  var freeNow = cLines.length && currentFree();
+  var gift = giftValue();
   el("cFeeRow").classList.toggle("hidden", fee <= 0);
   el("cFee").textContent = money(fee);
-  el("cFreeRow").classList.toggle("hidden", !(freeNow && fee > 0));
-
-  if(freeNow && fee <= 0){
-    el("cTotal").innerHTML = "<span style='font-size:15px;color:#166534'>ببلاش 🎉</span> 0 ج.م";
-  } else {
-    el("cTotal").textContent = money((freeNow ? 0 : totalFor(cLines)) + fee);
-  }
+  el("cFreeRow").classList.toggle("hidden", gift <= 0);
+  if(gift > 0) el("cFreeVal").textContent = "−" + money(gift);
+  el("cTotal").textContent = money(Math.max(0, totalFor(cLines) - gift) + fee);
 
   var box = el("cReadyBox");
   if(cLines.length){
@@ -1019,6 +1278,8 @@ function renderCustLines(){
   } else {
     box.classList.add("hidden");
   }
+
+  renderGiftPick();
 }
 
 function renderCustMode(){
@@ -1041,14 +1302,55 @@ function renderLoyalty(){
   if(!info || info.count < 1){ box.classList.add("hidden"); return; }
   box.classList.remove("hidden");
   box.classList.toggle("free", info.free);
-  el("cLoyalCount").textContent = info.count + " طلب";
+  el("cLoyalCount").textContent = info.inCycle + " من 10";
   el("cLoyalBar").style.width = (info.free ? 100 : Math.round(info.inCycle / 10 * 100)) + "%";
   var msg;
-  if(info.free) msg = "🎉 الطلب ده هدية — كمّلت ١٠ طلبات";
-  else if(info.inCycle === 9) msg = "فاضل طلب واحد بس واللي بعده هدية 🔥";
-  else if(info.inCycle === 0) msg = "كارت جديد — " + info.remaining + " طلبات والـ11 هدية";
-  else msg = info.inCycle + " من 10 · فاضل " + info.remaining + " والـ11 هدية";
+  if(info.free) msg = "🎉 الطلب ده فيه قطعة هدية لحد ٥٠ جنيه — اختارها تحت";
+  else if(info.inCycle === 9) msg = "فاضل طلب واحد بس، واللي بعده فيه قطعة هدية لحد ٥٠ ج.م 🔥";
+  else if(info.inCycle === 0) msg = "كارت جديد — 10 طلبات والـ11 فيه قطعة هدية لحد ٥٠ ج.م";
+  else msg = info.inCycle + " من 10 · فاضل " + info.remaining + " والـ11 فيه قطعة هدية لحد ٥٠ ج.م";
   el("cLoyalMsg").textContent = msg;
+  renderGiftPick();
+}
+
+function renderGiftPick(){
+  var box = el("cGiftPick");
+  if(!box) return;
+  if(!cLines.length || !currentFree()){ box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+
+  var opts = giftOptions();
+  var chips = el("cGiftChips");
+  chips.innerHTML = "";
+
+  if(!opts.length){
+    el("cGiftTitle").textContent = "🎁 الهدية متاحة لحد ٥٠ ج.م";
+    el("cGiftNote").textContent = "مفيش قطعة في طلبك بسعر ٥٠ جنيه أو أقل — ضيف قطعة من اللي بتحبها وتاخدها هدية.";
+    return;
+  }
+
+  el("cGiftTitle").textContent = "🎁 اختار قطعة هدية (لحد ٥٠ ج.م)";
+  opts.forEach(function(o){
+    var t = typeById(o.type), s = serviceById(o.service);
+    var isPicked = !!(cust.gift && cust.gift.type === o.type && cust.gift.service === o.service);
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (isPicked ? " on" : "");
+    b.textContent = t.name + " — " + s.name + " (" + money(o.unit) + ")";
+    b.onclick = function(){
+      cust.gift = isPicked ? null : {type:o.type, service:o.service};
+      persistCust();
+      renderGiftPick();
+      renderCustLines();
+      toast(isPicked ? "الهدية اتشالت" : "تم اختيار الهدية 🎁");
+    };
+    chips.appendChild(b);
+  });
+
+  var g = pickedGift();
+  el("cGiftNote").textContent = g
+    ? "الهدية: " + typeById(g.type).name + " — " + money(g.unit) + " هتتخصم من الإجمالي."
+    : "لسه مختارتش — اختار قطعة من اللي فوق عشان تتخصم من الإجمالي.";
 }
 
 function renderRepeat(){

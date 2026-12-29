@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>مولّد أكواد التفعيل — أدهم كلين</title>
+<style>
+  :root{--brand:#0d7490;--brand-700:#084a5c;--brand-50:#ecfeff;--brand-line:#b8e6f0;--ink:#0f172a;--ink-2:#334155;--muted:#64748b;--bg:#f2f6f9;--card:#fff;--line:#e3e9f0;--soft:#f1f5f9;--ok-bg:#f0fdf4;--ok-line:#bbf7d0;--ok-ink:#14532d;--danger:#b91c1c;--danger-bg:#fee2e2}
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7;
+    font-family:"Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic",system-ui,-apple-system,Tahoma,Arial,sans-serif;
+    -webkit-text-size-adjust:100%}
+  .wrap{max-width:640px;margin:0 auto;padding:18px 16px 44px}
+  h1{font-size:20px;margin:0 0 4px;color:var(--brand-700)}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 18px;line-height:1.75}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+  .card h2{font-size:15.5px;margin:0 0 12px;color:var(--ink)}
+  label{display:block;font-size:12.5px;font-weight:800;color:var(--ink-2);margin:0 0 5px}
+  input,select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--soft);
+    font-family:inherit;font-size:15px;color:var(--ink)}
+  input:focus,select:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 0 0 4px rgba(13,116,144,.12)}
+  .row{display:flex;gap:8px}
+  .row>*{flex:1}
+  .field{margin-bottom:12px}
+  button{font-family:inherit;cursor:pointer;border:0;border-radius:11px;font-weight:800;font-size:15px;padding:12px 16px;background:var(--brand);color:#fff}
+  button.ghost{background:var(--soft);color:var(--brand-700);border:1.5px solid var(--line)}
+  button.sm{padding:8px 10px;font-size:12.5px;border-radius:9px}
+  button:active{opacity:.85}
+  .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;direction:ltr;text-align:left;
+    background:#0f172a;color:#e2f5fa;padding:12px;border-radius:11px;word-break:break-all;line-height:1.7;margin-top:5px}
+  .res{background:var(--ok-bg);border:1px solid var(--ok-line);border-radius:12px;padding:12px;margin-top:12px}
+  .res .k{font-size:12.5px;color:var(--ok-ink);font-weight:800}
+  .meta{font-size:13px;color:var(--ink-2);margin-top:10px;line-height:1.85}
+  .msg{font-size:13px;font-weight:700;margin-top:10px}
+  .msg.err{color:var(--danger);background:var(--danger-bg);border:1px solid #fecaca;border-radius:10px;padding:9px 11px}
+  .msg.ok{color:var(--ok-ink);background:var(--ok-bg);border:1px solid var(--ok-line);border-radius:10px;padding:9px 11px}
+  .msg:empty{display:none}
+  ul.log{list-style:none;margin:0;padding:0}
+  ul.log li{border-top:1px solid var(--line);padding:10px 0;font-size:13px}
+  ul.log li:first-child{border-top:0}
+  .log-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;direction:ltr;color:var(--muted);word-break:break-all;line-height:1.6}
+  .gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:linear-gradient(160deg,#0d7490,#084a5c 60%,#05303c)}
+  .gate .card{max-width:380px;width:100%;margin:0;text-align:center;box-shadow:0 26px 60px -22px rgba(2,20,27,.7)}
+  .hidden{display:none !important}
+  .hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.8}
+  .site{font-size:12.5px;direction:ltr;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 11px;word-break:break-all;color:var(--brand-700);font-weight:700}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="card">
+    <h1>مولّد الأكواد</h1>
+    <p class="sub">الصفحة دي لصاحب الموقع بس. اكتب الـ PIN عشان تدخل.</p>
+    <div class="field"><input id="pin" type="password" autocomplete="off" placeholder="PIN" dir="ltr" style="text-align:center"></div>
+    <button id="pinBtn" style="width:100%">دخول</button>
+    <div class="msg" id="pinMsg"></div>
+  </div>
+</div>
+
+<main class="wrap hidden" id="app">
+  <h1>أكواد تفعيل «أدهم كلين»</h1>
+  <p class="sub">الصفحة دي مش متلينكة من الموقع. من هنا تطلع كود لصاحب المحل، والكود جواه تاريخ انتهائه — بعد التاريخ ده الموقع يقفل لوحده لحد ما ياخد كود جديد.</p>
+
+  <div class="card">
+    <h2>كود جديد</h2>
+    <div class="field">
+      <label for="shop">اسم المحل</label>
+      <input id="shop" type="text" value="أدهم كلين">
+    </div>
+    <div class="field">
+      <label for="amount">مدة الاشتراك</label>
+      <div class="row">
+        <input id="amount" type="number" min="1" step="1" value="1" inputmode="numeric">
+        <select id="unit">
+          <option value="month">شهر</option>
+          <option value="day">يوم</option>
+        </select>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="ghost sm" type="button" data-quick="1,month">شهر</button>
+        <button class="ghost sm" type="button" data-quick="3,month">٣ شهور</button>
+        <button class="ghost sm" type="button" data-quick="6,month">٦ شهور</button>
+        <button class="ghost sm" type="button" data-quick="30,day">٣٠ يوم</button>
+      </div>
+    </div>
+    <button id="genBtn" type="button" style="width:100%">ولّد الكود</button>
+    <div class="msg" id="genMsg"></div>
+    <div class="res hidden" id="out">
+      <div class="k">الكود — ابعته لصاحب المحل</div>
+      <div class="code" id="outCode"></div>
+      <div class="meta" id="outMeta"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="ghost sm" type="button" id="copyCode">نسخ الكود</button>
+        <button class="ghost sm" type="button" id="copyMsg">نسخ رسالة واتساب</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>افحص كود</h2>
+    <div class="field"><input id="chk" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="الصق الكود هنا"></div>
+    <button class="ghost" type="button" id="chkBtn" style="width:100%">افحص الكود</button>
+    <div class="msg" id="chkMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>الأكواد اللي اتولدت على الجهاز ده</h2>
+    <ul class="log" id="logList"></ul>
+    <div class="hint" id="logHint">مفيش أكواد لسه.</div>
+    <button class="ghost sm" type="button" id="clearLog" style="margin-top:10px">مسح السجل</button>
+  </div>
+
+  <div class="card">
+    <h2>لينك الموقع</h2>
+    <div class="site" id="siteLink">https://abdalllahmohamed.github.io/makwagi/</div>
+    <button class="ghost sm" type="button" id="copyLink" style="margin-top:10px">نسخ اللينك</button>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ====== الإعدادات ====== */
+var OWNER_PIN = "adham2027";                       /* غيّر الرقم ده لو عايز */
+var SITE_URL  = "https://abdalllahmohamed.github.io/makwagi/";
+var LOG_KEY   = "adham_gen_log_v1";
+var GATE_KEY  = "adham_gen_ok";
+var SIG_LEN   = 20;
+/* نفس مفتاح التوقيع اللي في الموقع — لازم يفضلوا زي ما هما */
+var KEY_PARTS = ["qRtJ2VfgrRc","5RC4s9vhvb4","P9SLiblq6BY","CYtXywWsl_Q"];
+
+/* ====== أدوات الترميز والتوقيع ====== */
+function b64uToBytes(str){
+  var s = String(str).replace(/-/g, "+").replace(/_/g, "/");
+  while(s.length % 4) s += "=";
+  var bin = atob(s), out = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function bytesToB64u(bytes){
+  var bin = "";
+  for(var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function keyBytes(){ return new TextEncoder().encode(KEY_PARTS.join("")); }
+
+function sign(payloadB64){
+  var enc = new TextEncoder();
+  return window.crypto.subtle
+    .importKey("raw", keyBytes(), {name:"HMAC", hash:"SHA-256"}, false, ["sign"])
+    .then(function(k){ return window.crypto.subtle.sign("HMAC", k, enc.encode(payloadB64)); })
+    .then(function(mac){ return bytesToB64u(new Uint8Array(mac)).slice(0, SIG_LEN); });
+}
+
+/* ====== تواريخ ====== */
+function midnight(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function addDays(d, n){ var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+function ymd(d){
+  var m = d.getMonth() + 1, day = d.getDate();
+  return d.getFullYear() + "-" + (m < 10 ? "0" + m : m) + "-" + (day < 10 ? "0" + day : day);
+}
+function arDate(d){
+  try { return d.toLocaleDateString("ar-EG-u-nu-latn", {day:"numeric", month:"long", year:"numeric"}); }
+  catch(e){ return ymd(d); }
+}
+/* آخر يوم في الاشتراك: النهاردة + المدة − يوم واحد (يعني ٣٠ يوم معناها ٣٠ يوم بالنهاردة) */
+function endDateFor(amount, unit){
+  var start = midnight(new Date());
+  if(unit === "month"){
+    var x = new Date(start.getTime());
+    x.setMonth(x.getMonth() + amount);
+    return addDays(x, -1);
+  }
+  return addDays(start, Math.max(1, amount) - 1);
+}
+function daysBetween(a, b){ return Math.round((b.getTime() - a.getTime()) / 86400000) + 1; }
+
+/* ====== توليد كود ====== */
+function makeCode(shop, end){
+  var payload = "v1|" + ymd(end) + "|" + shop;
+  var p64 = bytesToB64u(new TextEncoder().encode(payload));
+  return sign(p64).then(function(sig){ return "ADHAM." + p64 + "." + sig; });
+}
+
+/* ====== فحص كود ====== */
+function checkCode(code){
+  var clean = String(code || "").replace(/\s+/g, "");
+  if(!clean) return Promise.reject({kind:"empty"});
+  var parts = clean.split(".");
+  if(parts.length !== 3) return Promise.reject({kind:"format"});
+  if(parts[0].toUpperCase() !== "ADHAM") return Promise.reject({kind:"format"});
+  var payload = parts[1], sig = parts[2].replace(/[^A-Za-z0-9_-]/g, "");
+  if(!payload || sig.length !== SIG_LEN) return Promise.reject({kind:"format"});
+  return sign(payload).then(function(expect){
+    var same = expect.length === sig.length;
+    for(var i = 0; i < expect.length; i++){ if(expect.charAt(i) !== sig.charAt(i)) same = false; }
+    if(!same) throw {kind:"wrong"};
+    var txt;
+    try { txt = new TextDecoder().decode(b64uToBytes(payload)); }
+    catch(e){ throw {kind:"format"}; }
+    var f = txt.split("|");
+    if(f.length < 3 || f[0] !== "v1") throw {kind:"format"};
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(f[1])) throw {kind:"format"};
+    var exp = new Date(f[1] + "T23:59:59");
+    if(isNaN(exp.getTime())) throw {kind:"format"};
+    if(exp.getTime() <= Date.now()) throw {kind:"expired", expDate:f[1], shop:f.slice(2).join("|").trim()};
+    return {shop:f.slice(2).join("|").trim(), expDate:f[1], exp:exp};
+  });
+}
+
+/* ====== أدوات الواجهة ====== */
+function el(id){ return document.getElementById(id); }
+function setMsg(node, kind, text){ node.className = "msg" + (kind ? " " + kind : ""); node.textContent = text || ""; }
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "تم النسخ ✅";
+    setTimeout(function(){ btn.textContent = old; }, 1400);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ legacy(text, done); });
+  } else legacy(text, done);
+}
+function legacy(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  var ok = false;
+  try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+  document.body.removeChild(ta);
+  if(ok) done();
+}
+
+/* ====== السجل ====== */
+function readLog(){
+  try{
+    var raw = localStorage.getItem(LOG_KEY);
+    var arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  }catch(e){ return []; }
+}
+function writeLog(arr){
+  try { localStorage.setItem(LOG_KEY, JSON.stringify(arr.slice(0, 40))); } catch(e){}
+}
+function renderLog(){
+  var arr = readLog(), ul = el("logList");
+  ul.innerHTML = "";
+  el("logHint").classList.toggle("hidden", arr.length > 0);
+  arr.forEach(function(it){
+    var li = document.createElement("li");
+    var head = document.createElement("div");
+    head.innerHTML = "<b>" + String(it.shop || "").replace(/[<>]/g, "") + "</b> · " +
+      (it.days ? it.days + " يوم · " : "") + "لحد " + (it.expDateText || it.expDate || "") +
+      (it.at ? " · اتولد " + arDate(new Date(it.at)) : "");
+    var code = document.createElement("div");
+    code.className = "log-code";
+    code.textContent = it.code || "";
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "ghost sm"; btn.textContent = "نسخ";
+    btn.style.marginTop = "6px";
+    btn.onclick = function(){ copyText(it.code || "", btn); };
+    li.appendChild(head); li.appendChild(code); li.appendChild(btn);
+    ul.appendChild(li);
+  });
+}
+
+/* ====== بوابة الـ PIN ====== */
+function openApp(){
+  el("gate").classList.add("hidden");
+  el("app").classList.remove("hidden");
+}
+el("pinBtn").onclick = function(){
+  if(el("pin").value.trim() === OWNER_PIN){
+    try { sessionStorage.setItem(GATE_KEY, "1"); } catch(e){}
+    setMsg(el("pinMsg"), "", "");
+    openApp();
+  } else {
+    setMsg(el("pinMsg"), "err", "الـ PIN غلط.");
+    el("pin").value = "";
+    el("pin").focus();
+  }
+};
+el("pin").addEventListener("keydown", function(e){
+  if(e.key === "Enter"){ e.preventDefault(); el("pinBtn").click(); }
+});
+
+/* ====== توليد ====== */
+var lastCode = "", lastMeta = "";
+el("genBtn").onclick = function(){
+  var shop = el("shop").value.trim() || "أدهم كلين";
+  var amount = Math.max(1, Math.round(Number(el("amount").value) || 1));
+  var unit = el("unit").value === "day" ? "day" : "month";
+  var end = endDateFor(amount, unit);
+  var days = daysBetween(midnight(new Date()), end);
+  setMsg(el("genMsg"), "", "بيولّد…");
+  makeCode(shop, end).then(function(code){
+    lastCode = code;
+    var expText = arDate(end);
+    el("outCode").textContent = code;
+    el("outMeta").innerHTML =
+      "المحل: <b>" + shop.replace(/[<>]/g, "") + "</b><br>" +
+      "ينتهي: <b>" + expText + "</b> (" + ymd(end) + ")<br>" +
+      "المدة: <b>" + days + " يوم</b>";
+    el("out").classList.remove("hidden");
+    setMsg(el("genMsg"), "ok", "اتولد الكود ✅");
+    lastMeta = "كود تفعيل موقع أدهم كلين: " + code + "\n" +
+      "صالح لحد " + expText + " (" + days + " يوم).\n" +
+      "افتح اللينك واكتب الكود في خانة التفعيل:\n" + SITE_URL;
+    var arr = readLog();
+    arr.unshift({code:code, shop:shop, expDate:ymd(end), expDateText:expText, days:days, at:Date.now()});
+    writeLog(arr);
+    renderLog();
+  }).catch(function(){
+    setMsg(el("genMsg"), "err", "مش قادر يوقّع الكود — افتح الصفحة على https.");
+  });
+};
+document.querySelectorAll("[data-quick]").forEach(function(b){
+  b.onclick = function(){
+    var p = b.getAttribute("data-quick").split(",");
+    el("amount").value = p[0];
+    el("unit").value = p[1];
+  };
+});
+el("copyCode").onclick = function(){ if(lastCode) copyText(lastCode, el("copyCode")); };
+el("copyMsg").onclick  = function(){ if(lastMeta) copyText(lastMeta, el("copyMsg")); };
+el("copyLink").onclick = function(){ copyText(SITE_URL, el("copyLink")); };
+
+/* ====== فحص ====== */
+el("chkBtn").onclick = function(){
+  var v = el("chk").value;
+  setMsg(el("chkMsg"), "", "بيفحص…");
+  checkCode(v).then(function(res){
+    setMsg(el("chkMsg"), "ok", "الكود سليم ✅ — " + res.shop + " · ساري لحد " + arDate(res.exp));
+  }).catch(function(err){
+    var k = (err && err.kind) || "wrong";
+    if(k === "expired"){
+      setMsg(el("chkMsg"), "err", "الكود سليم بس مدته خلصت في " + (err.expDate || "") + " — محتاج كود جديد.");
+    } else if(k === "empty"){
+      setMsg(el("chkMsg"), "err", "الصق كود الأول.");
+    } else {
+      setMsg(el("chkMsg"), "err", "الكود مش صحيح.");
+    }
+  });
+};
+
+el("clearLog").onclick = function(){
+  writeLog([]);
+  renderLog();
+};
+
+/* ====== التشغيل ====== */
+try {
+  if(sessionStorage.getItem(GATE_KEY) === "1") openApp();
+} catch(e){}
+renderLog();
+})();
+</script>
+</body>
+</html>
