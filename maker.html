@@ -265,10 +265,10 @@ function normalizeWa(raw){
 }
 
 /* ====== توليد كود التفعيل ====== */
-/* نفس صيغة الموقع: v2|تاريخ الانتهاء|عدد الأيام|اسم المحل
-   عشان سطر الفوتر يبان «تجربة مجانية» لما المدة ٧ أيام أو أقل */
-function makeCode(shop, end, days){
-  var payload = "v2|" + ymd(end) + "|" + days + "|" + shop;
+/* نفس صيغة الموقع: v3|تاريخ توليد الكود|عدد الأيام|اسم المحل
+   المدة بتبدأ من لحظة التفعيل، والكود نفسه صالح للاستخدام CODE_VALID_DAYS يوم */
+function makeCode(shop, days){
+  var payload = "v3|" + ymd(midnight(new Date())) + "|" + days + "|" + shop;
   var p64 = bytesToB64u(new TextEncoder().encode(payload));
   return sign(p64).then(function(sig){ return "ADHAM." + p64 + "." + sig; });
 }
@@ -472,7 +472,7 @@ function verifyCopy(html, cfg){
   });
   ok("أسعار الـ١٢ صنف (" + priceHits + "/12)", priceHits === 12);
   ok("شاشة القفل + نفس مفتاح التوقيع", html.indexOf("licenceLocked") >= 0 && html.indexOf(KEY_PARTS.join('","')) >= 0);
-  ok("القفل بيدعم كود التجربة (v2)", html.indexOf('f[0] === "v2"') >= 0 && html.indexOf("lic.trial") >= 0);
+  ok("القفل بيبدأ العد من لحظة التفعيل (v3)", html.indexOf('f[0] === "v3"') >= 0 && html.indexOf("startOnActivate") >= 0 && html.indexOf("lic.trial") >= 0);
   ok("الاشتراك معزول للمحل ده", html.indexOf("var LIC_SHOP = " + JSON.stringify(cfg.name)) >= 0 && html.indexOf("adham_lic_v1") < 0);
   ok("الحاسبة وجدول الأسعار", html.indexOf("function priceOf(") >= 0 && html.indexOf("var PRICES = {") >= 0);
   ok("المواعيد " + cfg.open + "–" + cfg.close, html.indexOf("var OPEN_TIME  = " + cfg.open + ";") >= 0 && html.indexOf("var CLOSE_TIME = " + cfg.close + ";") >= 0);
@@ -649,30 +649,31 @@ el("genBtn").onclick = function(){
     chkUl.appendChild(li);
   });
 
-  /* كود التفعيل */
-  var end = addDays(midnight(new Date()), days - 1);
+  /* كود التفعيل — المدة من التفعيل، والكود صالح للاستخدام ٣٠ يوم من النهاردة */
+  var usableUntil = addDays(midnight(new Date()), 30);
   setMsg(el("genMsg"), "", "بيوقّع كود التفعيل…");
-  makeCode(name, end, days).then(function(code){
+  makeCode(name, days).then(function(code){
     lastCode = code;
-    var expText = arDate(end);
+    var expText = arDate(usableUntil);
     var trial = days <= 7;
     el("outFile").textContent = "index.html";
     el("outMeta").innerHTML =
       "المحل: <b>" + escHtml(name) + "</b><br>" +
       "حجم الملف: <b>" + Math.round(built.html.length / 1024) + " كيلوبايت</b><br>" +
       "نوع الكود: <b>" + (trial ? "تجربة مجانية " + days + " أيام" : "اشتراك " + days + " يوم") + "</b><br>" +
-      "كود التفعيل صالح لحد <b>" + expText + "</b> (" + ymd(end) + ")";
+      "المدة بتبدأ من لحظة التفعيل<br>" +
+      "الكود نفسه صالح للاستخدام لحد <b>" + expText + "</b> (" + ymd(usableUntil) + ")";
 
     el("outCode").textContent = code;
 
     lastMsg =
       "أهلاً 👋 موقع " + name + " جاهز.\n\n" +
       (trial
-        ? "جرّبه أول " + days + " أيام مجانًا — من غير أي التزام. وبعد الأسبوع، لو عجبك، بنكمل بالاشتراك.\n\n"
-        : "الاشتراك " + days + " يوم من تاريخ التفعيل.\n\n") +
+        ? "أول أسبوع تجربة مجانية، بيبدأ من أول ما تدخل الكود — من غير أي التزام. وبعد الأسبوع، لو عجبك، بنكمل بالاشتراك.\n\n"
+        : "الاشتراك " + days + " يوم، وبيبدأ من أول ما تدخل الكود.\n\n") +
       "اللينك: [حط اللينك هنا]\n" +
       "كود التفعيل: " + code + "\n" +
-      "صالح لحد " + expText + " (" + days + " يوم).\n\n" +
+      "الكود صالح للاستخدام لحد " + expText + " (وبعد كده بيحتاج كود جديد).\n\n" +
       "افتح اللينك، اكتب الكود في خانة «كود التفعيل» واضغط تفعيل — الموقع هيفتح على طول.\n" +
       "ولو احتاجت أي حاجة كلّمني.";
     el("outMsg").value = lastMsg;
@@ -682,7 +683,7 @@ el("genBtn").onclick = function(){
       allOK ? "النسخة جاهزة والفحوصات كلها تمام ✅" : "النسخة طلعت بس فيه فحص مش تمام — بص على القائمة تحت.");
 
     var arr = readLog();
-    arr.unshift({shop:name, code:code, expDate:ymd(end), expText:expText, days:days, at:Date.now()});
+    arr.unshift({shop:name, code:code, expDate:ymd(usableUntil), expText:expText, days:days, at:Date.now()});
     writeLog(arr);
     renderLog();
   }).catch(function(){
