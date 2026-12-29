@@ -40,27 +40,16 @@
   ul.log li{border-top:1px solid var(--line);padding:10px 0;font-size:13px}
   ul.log li:first-child{border-top:0}
   .log-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;direction:ltr;color:var(--muted);word-break:break-all;line-height:1.6}
-  .gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;
-    background:linear-gradient(160deg,#0d7490,#084a5c 60%,#05303c)}
-  .gate .card{max-width:380px;width:100%;margin:0;text-align:center;box-shadow:0 26px 60px -22px rgba(2,20,27,.7)}
-  .hidden{display:none !important}
+.hidden{display:none !important}
   .hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.8}
   .site{font-size:12.5px;direction:ltr;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 11px;word-break:break-all;color:var(--brand-700);font-weight:700}
 </style>
 </head>
 <body>
 
-<div class="gate" id="gate">
-  <div class="card">
-    <h1>مولّد الأكواد</h1>
-    <p class="sub">الصفحة دي لصاحب الموقع بس. اكتب الـ PIN عشان تدخل.</p>
-    <div class="field"><input id="pin" type="password" autocomplete="off" placeholder="PIN" dir="ltr" style="text-align:center"></div>
-    <button id="pinBtn" style="width:100%">دخول</button>
-    <div class="msg" id="pinMsg"></div>
-  </div>
-</div>
 
-<main class="wrap hidden" id="app">
+
+<main class="wrap" id="app">
   <h1>أكواد تفعيل «أدهم كلين»</h1>
   <p class="sub">الصفحة دي مش متلينكة من الموقع. من هنا تطلع كود لصاحب المحل، والكود جواه تاريخ انتهائه — بعد التاريخ ده الموقع يقفل لوحده لحد ما ياخد كود جديد.</p>
 
@@ -125,10 +114,8 @@
 "use strict";
 
 /* ====== الإعدادات ====== */
-var OWNER_PIN = "adham2027";                       /* غيّر الرقم ده لو عايز */
 var SITE_URL  = "https://abdalllahmohamed.github.io/makwagi/";
 var LOG_KEY   = "adham_gen_log_v1";
-var GATE_KEY  = "adham_gen_ok";
 var SIG_LEN   = 20;
 /* نفس مفتاح التوقيع اللي في الموقع — لازم يفضلوا زي ما هما */
 var KEY_PARTS = ["qRtJ2VfgrRc","5RC4s9vhvb4","P9SLiblq6BY","CYtXywWsl_Q"];
@@ -268,27 +255,7 @@ function renderLog(){
   });
 }
 
-/* ====== بوابة الـ PIN ====== */
-function openApp(){
-  el("gate").classList.add("hidden");
-  el("app").classList.remove("hidden");
-}
-el("pinBtn").onclick = function(){
-  if(el("pin").value.trim() === OWNER_PIN){
-    try { sessionStorage.setItem(GATE_KEY, "1"); } catch(e){}
-    setMsg(el("pinMsg"), "", "");
-    openApp();
-  } else {
-    setMsg(el("pinMsg"), "err", "الـ PIN غلط.");
-    el("pin").value = "";
-    el("pin").focus();
-  }
-};
-el("pin").addEventListener("keydown", function(e){
-  if(e.key === "Enter"){ e.preventDefault(); el("pinBtn").click(); }
-});
 
-/* ====== توليد ====== */
 var lastCode = "", lastMeta = "";
 el("genBtn").onclick = function(){
   var shop = el("shop").value.trim() || "أدهم كلين";
@@ -353,9 +320,6 @@ el("clearLog").onclick = function(){
 };
 
 /* ====== التشغيل ====== */
-try {
-  if(sessionStorage.getItem(GATE_KEY) === "1") openApp();
-} catch(e){}
 renderLog();
 })();
 </script>

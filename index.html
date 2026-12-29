@@ -6,19 +6,7 @@
 <meta name="theme-color" content="#0d7490">
 <meta name="description" content="أدهم كلين — مغسلة ومكوجي. اختار القطعة والخدمة، اعرف السعر فورًا، وابعت طلبك على واتساب.">
 <title>أدهم كلين — اطلب</title>
-<!-- قفل الاشتراك — فحص سريع قبل ما الصفحة ترسم، والتحقق الكامل في سكربت القفل تحت -->
-<script>
-(function(){
-  try{
-    var raw = localStorage.getItem("adham_lic_v1");
-    if(!raw) return;
-    var lic = JSON.parse(raw);
-    if(lic && lic.exp && new Date(lic.exp).getTime() > Date.now()){
-      document.documentElement.className += " lic-ok";
-    }
-  }catch(e){}
-})();
-</script>
+
 <style>
   :root{
     --brand:#0d7490;
@@ -326,68 +314,11 @@
     *{transition:none !important;animation:none !important}
   }
 
-  /* ===== شاشة قفل الاشتراك ===== */
-  html:not(.lic-ok) body > *:not(#lockScreen){display:none !important}
-  html.lic-ok #lockScreen{display:none !important}
-  #lockScreen{
-    position:fixed;inset:0;z-index:9999;
-    display:flex;align-items:center;justify-content:center;
-    padding:20px;overflow:auto;
-    background:linear-gradient(160deg,#0d7490 0%,#084a5c 58%,#05303c 100%);
-  }
-  .lock-card{
-    width:100%;max-width:400px;background:#fff;border-radius:20px;
-    padding:26px 22px 20px;text-align:center;
-    box-shadow:0 26px 60px -22px rgba(2,20,27,.7);
-  }
-  .lock-logo{
-    width:56px;height:56px;border-radius:16px;margin:0 auto 12px;
-    display:flex;align-items:center;justify-content:center;
-    background:var(--brand-50);border:1.5px solid var(--brand-line);color:var(--brand);
-  }
-  .lock-card h1{font-size:21px;color:var(--brand-700);margin:0 0 5px}
-  .lock-sub{font-size:13.5px;color:var(--muted);line-height:1.75;margin:0 0 18px}
-  .lock-lbl{display:block;text-align:right;font-size:12.5px;font-weight:800;color:var(--ink-2);margin-bottom:6px}
-  .lock-input{
-    width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;
-    background:var(--soft);color:var(--ink);text-align:center;
-    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;letter-spacing:.3px;
-  }
-  .lock-input:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 0 0 4px rgba(13,116,144,.12)}
-  .lock-btn{
-    width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;
-    background:var(--brand);color:#fff;font-size:16px;font-weight:800;
-  }
-  .lock-btn:active{background:var(--brand-600)}
-  .lock-btn[disabled]{opacity:.6;cursor:default}
-  .lock-msg{margin-top:12px;font-size:13px;font-weight:700;line-height:1.7}
-  .lock-msg:empty{display:none}
-  .lock-msg.err{color:var(--danger);background:var(--danger-bg);border:1px solid #fecaca;border-radius:10px;padding:9px 11px}
-  .lock-msg.ok{color:var(--ok-ink);background:var(--ok-bg);border:1px solid var(--ok-line);border-radius:10px;padding:9px 11px}
-  .lock-foot{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.85}
-  .lock-foot a{color:var(--brand);font-weight:800;text-decoration:none}
-
-  /* سطر الاشتراك في الفوتر (بيبان لصاحب المحل بعد التفعيل) */
-  .lic-line{font-size:11.5px;color:var(--muted);margin-top:6px}
-  .lic-line.warn{color:#92400e;font-weight:700}
-</style>
+  </style>
 </head>
 <body>
-<!-- ===== شاشة قفل الاشتراك ===== -->
-<div id="lockScreen">
-  <div class="lock-card" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
-    <div class="lock-logo" aria-hidden="true">
-      <svg viewBox="0 0 24 24" style="width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><rect x="4.5" y="10.2" width="15" height="10.3" rx="2.4"/><path d="M8 10.2V7.4a4 4 0 0 1 8 0v2.8"/><circle cx="12" cy="15" r="1.3"/><path d="M12 16.3v1.6"/></svg>
-    </div>
-    <h1 id="lockTitle">أدهم كلين</h1>
-    <p class="lock-sub">الموقع مقفول. اكتب كود التفعيل اللي وصلك من صاحب الموقع عشان تفتحه.</p>
-    <label class="lock-lbl" for="lockCode">كود التفعيل</label>
-    <input class="lock-input" id="lockCode" type="text" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ADHAM.xxxxxxx.xxxx">
-    <button class="lock-btn" id="lockBtn" type="button">تفعيل</button>
-    <div class="lock-msg" id="lockMsg" role="status" aria-live="polite"></div>
-    <div class="lock-foot">لو الكود مش شغال أو مدته خلصت، كلّم صاحب الموقع على واتساب <a href="https://wa.me/201010514811">01010514811</a></div>
-  </div>
-</div>
+
+
 
 <header class="topbar">
   <div class="wrap topbar-top">
@@ -624,188 +555,17 @@
   <footer>
     <div><span>أدهم كلين</span><span class="sep">·</span><span>شغال بدون إنترنت</span></div>
     <div class="line2">المواعيد تقديرية وبتتأكد من المحل</div>
-    <div class="lic-line" id="licPanel" hidden></div>
-  </footer>
+</footer>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>
-/* ===== قفل الاشتراك — التحقق من كود التفعيل جوه المتصفح =====
-   الكود بيشيل جواه تاريخ الانتهاء واسم المحل، وموقّع HMAC-SHA256 بمفتاح سري.
-   أي تعديل على الكود من غير المفتاح بيترفض. */
-(function(){
-"use strict";
 
-var LIC_KEY  = "adham_lic_v1";
-var LIC_SHOP = "أدهم كلين";   /* اسم المحل صاحب الكود — بيتغيّر في نسخ المحلات */
-var SIG_LEN  = 20;
-var KEY_PARTS = ["qRtJ2VfgrRc","5RC4s9vhvb4","P9SLiblq6BY","CYtXywWsl_Q"];
-
-function b64uToBytes(str){
-  var s = String(str).replace(/-/g, "+").replace(/_/g, "/");
-  while(s.length % 4) s += "=";
-  var bin = atob(s), out = new Uint8Array(bin.length);
-  for(var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
-function bytesToB64u(bytes){
-  var bin = "";
-  for(var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-function licenceKeyBytes(){ return new TextEncoder().encode(KEY_PARTS.join("")); }
-function normShop(s){ return String(s || "").replace(/\s+/g, "").toLowerCase(); }
-
-function readLicence(){
-  try{
-    var raw = localStorage.getItem(LIC_KEY);
-    if(!raw) return null;
-    var o = JSON.parse(raw);
-    if(!o || !o.exp) return null;
-    if(!(new Date(o.exp).getTime() > Date.now())) return null;
-    return o;
-  }catch(e){ return null; }
-}
-function arDate(d){
-  try { return d.toLocaleDateString("ar-EG-u-nu-latn", {day:"numeric", month:"long", year:"numeric"}); }
-  catch(e){ return d.toISOString().slice(0, 10); }
-}
-function daysLeft(exp){
-  return Math.max(0, Math.ceil((new Date(exp).getTime() - Date.now()) / 86400000));
-}
-
-/* سطر الاشتراك في الفوتر: اسم المحل + تاريخ الانتهاء + فاضل كام يوم */
-function renderLicPanel(lic){
-  var box = document.getElementById("licPanel");
-  if(!box || !lic) return;
-  var left = daysLeft(lic.exp);
-  var shop = String(lic.shop || "المحل").replace(/[<>]/g, "");
-  /* كود التجربة (٧ أيام أو أقل) بيبان بسطر مختلف */
-  box.textContent = lic.trial
-    ? "🎁 تجربة مجانية · " + shop + " · فاضل " + left + " يوم (لحد " + arDate(new Date(lic.exp)) + ")"
-    : "🔒 اشتراك " + shop + " · ساري لحد " + arDate(new Date(lic.exp)) + " · فاضل " + left + " يوم";
-  box.classList.toggle("warn", left <= (lic.trial ? 2 : 5));
-  box.hidden = false;
-}
-
-/* التحقق من كود مكتوب — بيرجع {shop, expDate, exp} أو يرفض بكود نوعه */
-function checkCode(code){
-  var clean = String(code || "").replace(/\s+/g, "");
-  if(!clean) return Promise.reject({kind:"empty"});
-  var parts = clean.split(".");
-  if(parts.length !== 3) return Promise.reject({kind:"format"});
-  if(parts[0].toUpperCase() !== "ADHAM") return Promise.reject({kind:"format"});
-  var payload = parts[1];
-  var sig = parts[2].replace(/[^A-Za-z0-9_-]/g, "");
-  if(!payload || sig.length !== SIG_LEN) return Promise.reject({kind:"format"});
-  if(!(window.crypto && window.crypto.subtle)) return Promise.reject({kind:"nocrypto"});
-
-  var enc = new TextEncoder();
-  return window.crypto.subtle
-    .importKey("raw", licenceKeyBytes(), {name:"HMAC", hash:"SHA-256"}, false, ["sign"])
-    .then(function(key){ return window.crypto.subtle.sign("HMAC", key, enc.encode(payload)); })
-    .then(function(mac){
-      var expect = bytesToB64u(new Uint8Array(mac)).slice(0, SIG_LEN);
-      var same = expect.length === sig.length;
-      for(var i = 0; i < expect.length; i++){ if(expect.charAt(i) !== sig.charAt(i)) same = false; }
-      if(!same) throw {kind:"wrong"};
-
-      var txt;
-      try { txt = new TextDecoder().decode(b64uToBytes(payload)); }
-      catch(e){ throw {kind:"format"}; }
-      var f = txt.split("|");
-      /* v1: v1|تاريخ الانتهاء|اسم المحل — v2: v2|تاريخ الانتهاء|عدد الأيام|اسم المحل */
-      var days = null;
-      if(f[0] === "v2"){
-        if(f.length < 4 || !/^\d{1,4}$/.test(f[2])) throw {kind:"format"};
-        days = parseInt(f[2], 10);
-      } else if(f[0] !== "v1"){
-        throw {kind:"format"};
-      }
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(f[1])) throw {kind:"format"};
-      var exp = new Date(f[1] + "T23:59:59");
-      if(isNaN(exp.getTime())) throw {kind:"format"};
-      if(exp.getTime() <= Date.now()) throw {kind:"expired"};
-      var shopName = f.slice(days === null ? 2 : 3).join("|").trim();
-      /* الكود بيخص محل واحد بس — كود محل تاني مش بيفتح النسخة دي */
-      if(normShop(shopName) !== normShop(LIC_SHOP)) throw {kind:"othershop"};
-      return {
-        shop: shopName,
-        expDate: f[1], exp: exp.toISOString(),
-        days: days, trial: days !== null && days <= 7
-      };
-    });
-}
-
-var lic = readLicence();
-window.__licenceLocked = !lic;
-renderLicPanel(lic);
-
-if(!lic){
-  var input = document.getElementById("lockCode");
-  var btn   = document.getElementById("lockBtn");
-  var msg   = document.getElementById("lockMsg");
-
-  var MSGS = {
-    empty:    "اكتب كود التفعيل الأول.",
-    format:   "الكود مش مكتمل — اتأكد إنك نسخت الكود كله زي ما وصلك.",
-    wrong:    "الكود ده مش صحيح — راجع الكود اللي وصلك من صاحب الموقع.",
-    expired:  "الكود ده انتهت مدته — محتاج كود جديد من صاحب الموقع.",
-    othershop:"الكود ده لمحل تاني — كلّم صاحب الموقع يبعتلك كود المحل ده.",
-    nocrypto: "المتصفح ده مش قادر يتحقق من الكود. افتح اللينك من Chrome أو Safari.",
-    store:    "المتصفح مش بيسمح بالتخزين — اسمح بالكوكيز والتخزين وجرب تاني."
-  };
-
-  var showMsg = function(kind, text){
-    msg.className = "lock-msg" + (kind ? " " + kind : "");
-    msg.textContent = text || "";
-  };
-
-  var submit = function(){
-    var code = input.value;
-    if(!String(code).trim()){ showMsg("err", MSGS.empty); input.focus(); return; }
-    btn.disabled = true;
-    showMsg("", "بيتحقق من الكود…");
-    checkCode(code).then(function(res){
-      try{
-        localStorage.setItem(LIC_KEY, JSON.stringify({
-          shop: res.shop, exp: res.exp, expDate: res.expDate,
-          days: res.days, trial: !!res.trial,
-          code: String(code).replace(/\s+/g, ""), at: Date.now()
-        }));
-      }catch(e){
-        btn.disabled = false;
-        showMsg("err", MSGS.store);
-        return;
-      }
-      showMsg("ok", "تم التفعيل ✅ الموقع فتح لحد " + arDate(new Date(res.exp)) + " — بنحدّث الصفحة…");
-      setTimeout(function(){ location.reload(); }, 900);
-    }).catch(function(err){
-      btn.disabled = false;
-      showMsg("err", MSGS[(err && err.kind) || "wrong"] || MSGS.wrong);
-      input.focus();
-      try { input.select(); } catch(e){}
-    });
-  };
-
-  if(input && btn && msg){
-    btn.onclick = submit;
-    input.addEventListener("keydown", function(e){
-      if(e.key === "Enter"){ e.preventDefault(); submit(); }
-    });
-    setTimeout(function(){ try { input.focus(); } catch(e){} }, 300);
-  }
-}
-})();
-</script>
 
 <script>
 (function(){
 "use strict";
 
-/* ====== قفل الاشتراك: لو الموقع مقفول، التطبيق مبيشتغلش ====== */
-if(window.__licenceLocked){ return; }
 
 /* ====== إعدادات المحل — التغيير من هنا وبس ====== */
 var SHOP_NAME = "أدهم كلين";

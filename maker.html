@@ -41,10 +41,7 @@
   .msg.ok{color:var(--ok-ink);background:var(--ok-bg);border:1px solid var(--ok-line);border-radius:10px;padding:9px 11px}
   .msg:empty{display:none}
   .hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.85}
-  .gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;
-    background:linear-gradient(160deg,#0d7490,#084a5c 60%,#05303c)}
-  .gate .card{max-width:380px;width:100%;margin:0;text-align:center;box-shadow:0 26px 60px -22px rgba(2,20,27,.7)}
-  .hidden{display:none !important}
+.hidden{display:none !important}
   .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
   table.pr{width:100%;border-collapse:collapse;font-size:13px;min-width:430px}
   table.pr th,table.pr td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
@@ -65,17 +62,9 @@
 </head>
 <body>
 
-<div class="gate" id="gate">
-  <div class="card">
-    <h1>مولّد النسخ</h1>
-    <p class="sub">الصفحة دي لبودي بس. اكتب الـ PIN عشان تدخل.</p>
-    <div class="field"><input id="pin" type="password" autocomplete="off" placeholder="PIN" dir="ltr" style="text-align:center"></div>
-    <button id="pinBtn" type="button" style="width:100%">دخول</button>
-    <div class="msg" id="pinMsg"></div>
-  </div>
-</div>
 
-<main class="wrap hidden" id="app">
+
+<main class="wrap" id="app">
   <h1>مولّد نسخ المحلات</h1>
   <p class="sub">تدخل بيانات المحل وأسعاره، وتضغط «طلّع نسخة» — بينزل ملف <b>index.html</b> كامل جاهز للرفع، فيه شاشة القفل ونفس مفتاح التوقيع وكل الوظائف. والصفحة بتطلعلك كود تفعيل ورسالة واتساب جاهزة.</p>
 
@@ -192,8 +181,6 @@
 "use strict";
 
 /* ====== الإعدادات ====== */
-var OWNER_PIN = "adham2027";            /* غيّر الرقم ده لو عايز */
-var GATE_KEY  = "adham_maker_ok";
 var LOG_KEY   = "adham_maker_log_v1";
 var SIG_LEN   = 20;
 /* نفس مفتاح التوقيع اللي في الموقع — لازم يفضل زي ما هو */
@@ -327,7 +314,7 @@ function shade(c, t){ return mix(c, 0, t); }
 var TEMPLATE = null, TEMPLATE_ERR = "";
 
 function loadTemplate(){
-  return fetch("index.html", {cache:"no-store"})
+  return fetch("locked-template.html", {cache:"no-store"})
     .then(function(r){
       if(!r.ok) throw new Error("HTTP " + r.status);
       return r.text();
@@ -337,12 +324,12 @@ function loadTemplate(){
         throw new Error("الملف اللي رجع مش قالب الموقع");
       }
       TEMPLATE = txt;
-      el("tplHint").textContent = "القالب محمّل من index.html (" + Math.round(txt.length / 1024) + " كيلوبايت) — أي تعديل في الموقع الأساسي بيوصل للنسخ الجديدة لوحده.";
+      el("tplHint").textContent = "قالب النسخ المقفولة محمّل من locked-template.html (" + Math.round(txt.length / 1024) + " كيلوبايت).";;
       el("genBtn").disabled = false;
     })
     .catch(function(e){
       TEMPLATE_ERR = String(e && e.message || e);
-      el("tplHint").textContent = "مش قادر أحمّل index.html — لازم الصفحة دي تتفتح من نفس لينك الموقع (https).";
+      el("tplHint").textContent = "قالب النسخ المقفولة محمّل من locked-template.html (" + Math.round(txt.length / 1024) + " كيلوبايت).";;
       el("genBtn").disabled = true;
     });
 }
@@ -574,27 +561,7 @@ function readPrices(){
   return {prices:out, bad:bad};
 }
 
-/* ====== بوابة الـ PIN ====== */
-function openApp(){
-  el("gate").classList.add("hidden");
-  el("app").classList.remove("hidden");
-}
-el("pinBtn").onclick = function(){
-  if(el("pin").value.trim() === OWNER_PIN){
-    try { sessionStorage.setItem(GATE_KEY, "1"); } catch(e){}
-    setMsg(el("pinMsg"), "", "");
-    openApp();
-  } else {
-    setMsg(el("pinMsg"), "err", "الـ PIN غلط.");
-    el("pin").value = "";
-    el("pin").focus();
-  }
-};
-el("pin").addEventListener("keydown", function(e){
-  if(e.key === "Enter"){ e.preventDefault(); el("pinBtn").click(); }
-});
 
-/* ====== توليد النسخة ====== */
 var lastCode = "", lastMsg = "", lastHtml = "", lastName = "";
 
 el("genBtn").onclick = function(){
@@ -746,9 +713,6 @@ renderPriceRows(DEFAULT_PRICES);
 renderLog();
 el("genBtn").disabled = true;
 loadTemplate();
-try {
-  if(sessionStorage.getItem(GATE_KEY) === "1") openApp();
-} catch(e){}
 })();
 </script>
 </body>
