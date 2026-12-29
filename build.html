@@ -87,6 +87,13 @@
   .steps{margin:0;padding-inline-start:20px;font-size:13px;color:var(--ink-2);line-height:2}
   .steps b{color:var(--ink)}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .code-box{margin-top:12px;background:var(--ok-bg);border:1px solid var(--ok-line);border-radius:13px;padding:13px}
+  .code-box .k{font-size:12.5px;font-weight:800;color:var(--ok-ink)}
+  .code-box .code{
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;direction:ltr;text-align:left;
+    background:#0f172a;color:#e2f5fa;padding:11px;border-radius:10px;word-break:break-all;line-height:1.7;margin-top:6px;
+  }
+  .code-box .note{font-size:12px;color:var(--ok-ink);margin-top:8px}
 </style>
 </head>
 <body>
@@ -94,7 +101,7 @@
 <header class="hero">
   <div class="wrap">
     <h1>مولّد مواقع المحلات</h1>
-    <p>املا بيانات محلك — الاسم، التليفون، المواعيد، الأصناف والأسعار — وشوف موقعك كامل زي موقع المغسلة، ونزّله في دقيقة.</p>
+    <p>املا بيانات محلك — الاسم، التليفون، المواعيد، الأصناف والأسعار — وشوف موقعك كامل زي موقع المغسلة، ونزّله في دقيقة. الموقع بيطلع مقفول، وبيتفتح بكود التفعيل اللي هتلاقيه بعد التنزيل.</p>
     <div class="pills"><span>الطلب على واتساب</span><span>حاسبة أسعار</span><span>كارت عميل وهدية</span><span>شغال بدون إنترنت</span></div>
   </div>
 </header>
@@ -233,13 +240,23 @@
 
   <div class="card">
     <h2><span class="n">٦</span> موقعك</h2>
-    <p class="hint">اضغط «معاينة» تشوف الموقع قبل التنزيل. اللي هينزل ملف واحد <b>index.html</b> فيه كل حاجة.</p>
+    <p class="hint">اضغط «معاينة» تشوف الموقع قبل التنزيل. اللي هينزل ملف واحد <b>index.html</b> فيه كل حاجة — ومعه كود تفعيل الموقع.</p>
     <div class="row">
       <button class="btn" type="button" id="previewBtn">معاينة الموقع</button>
       <button class="btn ok" type="button" id="downloadBtn">نزّل موقعك</button>
     </div>
     <div class="msg" id="outMsg"></div>
     <ul class="checks" id="checks"></ul>
+
+    <div class="code-box" id="codePanel" style="display:none">
+      <div class="k">كود تفعيل موقعك</div>
+      <div class="code" id="codeText" dir="ltr"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn ghost sm" type="button" id="copyCode" style="flex:0 0 auto">نسخ الكود</button>
+        <a class="btn ghost sm" href="#" id="longerWa" style="flex:0 0 auto">مدة أطول / اشتراك</a>
+      </div>
+      <p class="note" id="codeNote"></p>
+    </div>
     <div class="phone-frame" id="frameBox" style="display:none">
       <iframe id="preview" title="معاينة الموقع" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>
     </div>
@@ -258,6 +275,7 @@
       <li>بعد دقيقة هتلاقي لينك موقعك جاهز، ابعته لعملائك.</li>
     </ol>
     <p class="note">لو الملف نزل باسم تاني، غيّر اسمه لـ index.html قبل الرفع.</p>
+    <p class="note">أول ما تفتح لينك موقعك هتلاقي شاشة قفل — اكتب فيها كود التفعيل اللي ظهرلك هنا. التجربة ٧ أيام بتبدأ من لحظة التفعيل مش من يوم التنزيل، والكود نفسه صالح للاستخدام ٣٠ يوم.</p>
     <p class="note">مثال حي على الشكل اللي بيطلع: <a href="https://abdalllahmohamed.github.io/makwagi/" target="_blank" rel="noopener">موقع مغسلة جاهز</a>.</p>
   </div>
 
