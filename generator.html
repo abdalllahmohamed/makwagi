@@ -62,13 +62,14 @@
     <div class="field">
       <label for="amount">مدة الاشتراك</label>
       <div class="row">
-        <input id="amount" type="number" min="1" step="1" value="1" inputmode="numeric">
+        <input id="amount" type="number" min="1" step="1" value="7" inputmode="numeric">
         <select id="unit">
+          <option value="day" selected>يوم</option>
           <option value="month">شهر</option>
-          <option value="day">يوم</option>
         </select>
       </div>
       <div class="row" style="margin-top:8px">
+        <button class="ghost sm" type="button" data-quick="7,day">٧ أيام (تجربة)</button>
         <button class="ghost sm" type="button" data-quick="1,month">شهر</button>
         <button class="ghost sm" type="button" data-quick="3,month">٣ شهور</button>
         <button class="ghost sm" type="button" data-quick="6,month">٦ شهور</button>
@@ -167,8 +168,9 @@ function endDateFor(amount, unit){
 function daysBetween(a, b){ return Math.round((b.getTime() - a.getTime()) / 86400000) + 1; }
 
 /* ====== توليد كود ====== */
-function makeCode(shop, end){
-  var payload = "v1|" + ymd(end) + "|" + shop;
+function makeCode(shop, end, days){
+  /* v2 = تاريخ الانتهاء + عدد الأيام + اسم المحل (نفس صيغة maker.html) */
+  var payload = "v2|" + ymd(end) + "|" + days + "|" + shop;
   var p64 = bytesToB64u(new TextEncoder().encode(payload));
   return sign(p64).then(function(sig){ return "ADHAM." + p64 + "." + sig; });
 }
@@ -190,12 +192,20 @@ function checkCode(code){
     try { txt = new TextDecoder().decode(b64uToBytes(payload)); }
     catch(e){ throw {kind:"format"}; }
     var f = txt.split("|");
-    if(f.length < 3 || f[0] !== "v1") throw {kind:"format"};
+    /* v1: v1|تاريخ الانتهاء|اسم المحل — v2: v2|تاريخ الانتهاء|عدد الأيام|اسم المحل */
+    var days = null;
+    if(f[0] === "v2"){
+      if(f.length < 4 || !/^\d{1,4}$/.test(f[2])) throw {kind:"format"};
+      days = parseInt(f[2], 10);
+    } else if(f[0] !== "v1"){
+      throw {kind:"format"};
+    }
     if(!/^\d{4}-\d{2}-\d{2}$/.test(f[1])) throw {kind:"format"};
     var exp = new Date(f[1] + "T23:59:59");
     if(isNaN(exp.getTime())) throw {kind:"format"};
-    if(exp.getTime() <= Date.now()) throw {kind:"expired", expDate:f[1], shop:f.slice(2).join("|").trim()};
-    return {shop:f.slice(2).join("|").trim(), expDate:f[1], exp:exp};
+    var shopName = f.slice(days === null ? 2 : 3).join("|").trim();
+    if(exp.getTime() <= Date.now()) throw {kind:"expired", expDate:f[1], shop:shopName};
+    return {shop:shopName, expDate:f[1], exp:exp, days:days, trial: days !== null && days <= 7};
   });
 }
 
@@ -264,7 +274,7 @@ el("genBtn").onclick = function(){
   var end = endDateFor(amount, unit);
   var days = daysBetween(midnight(new Date()), end);
   setMsg(el("genMsg"), "", "بيولّد…");
-  makeCode(shop, end).then(function(code){
+  makeCode(shop, end, days).then(function(code){
     lastCode = code;
     var expText = arDate(end);
     el("outCode").textContent = code;
