@@ -679,8 +679,11 @@ function renderLicPanel(lic){
   if(!box || !lic) return;
   var left = daysLeft(lic.exp);
   var shop = String(lic.shop || "المحل").replace(/[<>]/g, "");
-  box.textContent = "🔒 اشتراك " + shop + " · ساري لحد " + arDate(new Date(lic.exp)) + " · فاضل " + left + " يوم";
-  box.classList.toggle("warn", left <= 5);
+  /* كود التجربة (٧ أيام أو أقل) بيبان بسطر مختلف */
+  box.textContent = lic.trial
+    ? "🎁 تجربة مجانية · " + shop + " · فاضل " + left + " يوم (لحد " + arDate(new Date(lic.exp)) + ")"
+    : "🔒 اشتراك " + shop + " · ساري لحد " + arDate(new Date(lic.exp)) + " · فاضل " + left + " يوم";
+  box.classList.toggle("warn", left <= (lic.trial ? 2 : 5));
   box.hidden = false;
 }
 
@@ -710,12 +713,23 @@ function checkCode(code){
       try { txt = new TextDecoder().decode(b64uToBytes(payload)); }
       catch(e){ throw {kind:"format"}; }
       var f = txt.split("|");
-      if(f.length < 3 || f[0] !== "v1") throw {kind:"format"};
+      /* v1: v1|تاريخ الانتهاء|اسم المحل — v2: v2|تاريخ الانتهاء|عدد الأيام|اسم المحل */
+      var days = null;
+      if(f[0] === "v2"){
+        if(f.length < 4 || !/^\d{1,4}$/.test(f[2])) throw {kind:"format"};
+        days = parseInt(f[2], 10);
+      } else if(f[0] !== "v1"){
+        throw {kind:"format"};
+      }
       if(!/^\d{4}-\d{2}-\d{2}$/.test(f[1])) throw {kind:"format"};
       var exp = new Date(f[1] + "T23:59:59");
       if(isNaN(exp.getTime())) throw {kind:"format"};
       if(exp.getTime() <= Date.now()) throw {kind:"expired"};
-      return {shop: f.slice(2).join("|").trim(), expDate: f[1], exp: exp.toISOString()};
+      return {
+        shop: f.slice(days === null ? 2 : 3).join("|").trim(),
+        expDate: f[1], exp: exp.toISOString(),
+        days: days, trial: days !== null && days <= 7
+      };
     });
 }
 
@@ -751,6 +765,7 @@ if(!lic){
       try{
         localStorage.setItem(LIC_KEY, JSON.stringify({
           shop: res.shop, exp: res.exp, expDate: res.expDate,
+          days: res.days, trial: !!res.trial,
           code: String(code).replace(/\s+/g, ""), at: Date.now()
         }));
       }catch(e){

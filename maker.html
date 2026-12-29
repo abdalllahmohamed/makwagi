@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>مولّد نسخ المحلات</title>
+<style>
+  :root{--brand:#0d7490;--brand-700:#084a5c;--brand-50:#ecfeff;--brand-line:#b8e6f0;--ink:#0f172a;--ink-2:#334155;--muted:#64748b;--bg:#f2f6f9;--card:#fff;--line:#e3e9f0;--soft:#f1f5f9;--ok-bg:#f0fdf4;--ok-line:#bbf7d0;--ok-ink:#14532d;--danger:#b91c1c;--danger-bg:#fee2e2}
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7;
+    font-family:"Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic",system-ui,-apple-system,Tahoma,Arial,sans-serif;
+    -webkit-text-size-adjust:100%}
+  .wrap{max-width:680px;margin:0 auto;padding:18px 16px 44px}
+  h1{font-size:20px;margin:0 0 4px;color:var(--brand-700)}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 18px;line-height:1.75}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+  .card h2{font-size:15.5px;margin:0 0 12px;color:var(--ink)}
+  label{display:block;font-size:12.5px;font-weight:800;color:var(--ink-2);margin:0 0 5px}
+  input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--soft);
+    font-family:inherit;font-size:15px;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 0 0 4px rgba(13,116,144,.12)}
+  input[type=color]{padding:4px;height:44px}
+  textarea{min-height:130px;line-height:1.8;font-size:13.5px;resize:vertical}
+  .row{display:flex;gap:8px}
+  .row>*{flex:1}
+  .field{margin-bottom:12px}
+  .field:last-child{margin-bottom:0}
+  button{font-family:inherit;cursor:pointer;border:0;border-radius:11px;font-weight:800;font-size:15px;padding:12px 16px;background:var(--brand);color:#fff}
+  button.ghost{background:var(--soft);color:var(--brand-700);border:1.5px solid var(--line)}
+  button.sm{padding:8px 10px;font-size:12.5px;border-radius:9px}
+  button:active{opacity:.85}
+  button[disabled]{opacity:.55;cursor:default}
+  .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;direction:ltr;text-align:left;
+    background:#0f172a;color:#e2f5fa;padding:12px;border-radius:11px;word-break:break-all;line-height:1.7;margin-top:5px}
+  .res{background:var(--ok-bg);border:1px solid var(--ok-line);border-radius:12px;padding:12px;margin-top:12px}
+  .res .k{font-size:12.5px;color:var(--ok-ink);font-weight:800}
+  .meta{font-size:13px;color:var(--ink-2);margin-top:10px;line-height:1.85}
+  .msg{font-size:13px;font-weight:700;margin-top:10px}
+  .msg.err{color:var(--danger);background:var(--danger-bg);border:1px solid #fecaca;border-radius:10px;padding:9px 11px}
+  .msg.ok{color:var(--ok-ink);background:var(--ok-bg);border:1px solid var(--ok-line);border-radius:10px;padding:9px 11px}
+  .msg:empty{display:none}
+  .hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.85}
+  .gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:linear-gradient(160deg,#0d7490,#084a5c 60%,#05303c)}
+  .gate .card{max-width:380px;width:100%;margin:0;text-align:center;box-shadow:0 26px 60px -22px rgba(2,20,27,.7)}
+  .hidden{display:none !important}
+  .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+  table.pr{width:100%;border-collapse:collapse;font-size:13px;min-width:430px}
+  table.pr th,table.pr td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
+  table.pr thead th{background:var(--soft);font-size:11px;font-weight:800;color:var(--ink-2);line-height:1.35;padding:8px 4px}
+  table.pr tbody th{text-align:right;font-weight:800;font-size:12.5px;padding-right:8px;white-space:nowrap}
+  table.pr tbody tr:last-child th,table.pr tbody tr:last-child td{border-bottom:0}
+  table.pr input{width:62px;padding:7px 4px;text-align:center;font-size:13px;border-radius:8px;background:#fff;border:1.5px solid var(--line)}
+  table.pr input:focus{border-color:var(--brand);box-shadow:none;background:#fff}
+  ul.log{list-style:none;margin:0;padding:0}
+  ul.log li{border-top:1px solid var(--line);padding:10px 0;font-size:13px}
+  ul.log li:first-child{border-top:0}
+  .log-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;direction:ltr;color:var(--muted);word-break:break-all;line-height:1.6}
+  ul.checks{list-style:none;margin:8px 0 0;padding:0;font-size:12.5px}
+  ul.checks li{padding:3px 0}
+  ul.checks li.no{color:var(--danger);font-weight:800}
+  ol.steps{margin:8px 0 0;padding-inline-start:20px;font-size:13px;color:var(--ink-2);line-height:1.9}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="card">
+    <h1>مولّد النسخ</h1>
+    <p class="sub">الصفحة دي لبودي بس. اكتب الـ PIN عشان تدخل.</p>
+    <div class="field"><input id="pin" type="password" autocomplete="off" placeholder="PIN" dir="ltr" style="text-align:center"></div>
+    <button id="pinBtn" type="button" style="width:100%">دخول</button>
+    <div class="msg" id="pinMsg"></div>
+  </div>
+</div>
+
+<main class="wrap hidden" id="app">
+  <h1>مولّد نسخ المحلات</h1>
+  <p class="sub">تدخل بيانات المحل وأسعاره، وتضغط «طلّع نسخة» — بينزل ملف <b>index.html</b> كامل جاهز للرفع، فيه شاشة القفل ونفس مفتاح التوقيع وكل الوظائف. والصفحة بتطلعلك كود تفعيل ورسالة واتساب جاهزة.</p>
+
+  <div class="card">
+    <h2>بيانات المحل</h2>
+    <div class="field">
+      <label for="name">اسم المحل</label>
+      <input id="name" type="text" value="مغسلة النور" maxlength="40" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="phone">رقم الواتساب</label>
+      <input id="phone" type="tel" value="01010514811" dir="ltr" inputmode="tel" autocomplete="off">
+      <div class="hint">اكتبه زي ما هو ٠١٠… أو ٢٠١٠… — الاتنين بيتظبطوا لوحدهم.</div>
+    </div>
+    <div class="field">
+      <label for="addr">العنوان (اختياري)</label>
+      <input id="addr" type="text" value="" maxlength="120" placeholder="مثال: ١٢ شارع الجيش، العجوزة" autocomplete="off">
+    </div>
+    <div class="row field">
+      <div>
+        <label for="open">يفتح الساعة</label>
+        <select id="open"></select>
+      </div>
+      <div>
+        <label for="close">يقفل الساعة</label>
+        <select id="close"></select>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="fee">سعر التوصيل (ج.م)</label>
+        <input id="fee" type="number" min="0" max="500" step="1" value="15" inputmode="numeric">
+      </div>
+      <div>
+        <label for="color">اللون الأساسي (اختياري)</label>
+        <input id="color" type="color" value="#0d7490">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>أسعار الـ١٢ صنف</h2>
+    <div class="tbl-wrap">
+      <table class="pr">
+        <thead>
+          <tr>
+            <th scope="col">القطعة</th>
+            <th scope="col">غسيل</th>
+            <th scope="col">كي</th>
+            <th scope="col">غسيل وكي</th>
+            <th scope="col">تنظيف جاف</th>
+          </tr>
+        </thead>
+        <tbody id="priceRows"></tbody>
+      </table>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="ghost sm" type="button" id="resetPrices">رجّع أسعار أدهم كلين</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>النسخة والتفعيل</h2>
+    <div class="field">
+      <label for="days">مدة التفعيل (يوم)</label>
+      <div class="row">
+        <input id="days" type="number" min="1" max="3650" step="1" value="7" inputmode="numeric">
+        <button class="ghost sm" type="button" data-days="7" style="flex:0 0 auto">٧ أيام</button>
+        <button class="ghost sm" type="button" data-days="30" style="flex:0 0 auto">٣٠ يوم</button>
+        <button class="ghost sm" type="button" data-days="90" style="flex:0 0 auto">٩٠ يوم</button>
+        <button class="ghost sm" type="button" data-days="365" style="flex:0 0 auto">سنة</button>
+      </div>
+    </div>
+    <button id="genBtn" type="button" style="width:100%">طلّع نسخة</button>
+    <div class="msg" id="genMsg"></div>
+
+    <div class="res hidden" id="out">
+      <div class="k">النسخة نزلت: <span id="outFile">index.html</span></div>
+      <div class="meta" id="outMeta"></div>
+      <ul class="checks" id="outChecks"></ul>
+
+      <div class="k" style="margin-top:14px">كود التفعيل — ابعته لصاحب المحل</div>
+      <div class="code" id="outCode"></div>
+
+      <div class="k" style="margin-top:14px">رسالة واتساب جاهزة</div>
+      <textarea id="outMsg" readonly></textarea>
+
+      <div class="row" style="margin-top:12px">
+        <button class="ghost sm" type="button" id="copyCode">نسخ الكود</button>
+        <button class="ghost sm" type="button" id="copyMsg">نسخ الرسالة</button>
+        <button class="ghost sm" type="button" id="preview">معاينة النسخة</button>
+      </div>
+
+      <ol class="steps">
+        <li>ارفع ملف <b>index.html</b> في ريبو جديد على GitHub (Add file ← Upload files) وفعّل Pages.</li>
+        <li>خد لينك الموقع وحطه في الرسالة مكان <b>[حط اللينك هنا]</b>.</li>
+        <li>ابعت الرسالة والكود لصاحب المحل.</li>
+      </ol>
+    </div>
+
+    <div class="hint" id="tplHint"></div>
+  </div>
+
+  <div class="card">
+    <h2>النسخ اللي طلعت على الجهاز ده</h2>
+    <ul class="log" id="logList"></ul>
+    <div class="hint" id="logHint">مفيش نسخ لسه.</div>
+    <button class="ghost sm" type="button" id="clearLog" style="margin-top:10px">مسح السجل</button>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ====== الإعدادات ====== */
+var OWNER_PIN = "adham2027";            /* غيّر الرقم ده لو عايز */
+var GATE_KEY  = "adham_maker_ok";
+var LOG_KEY   = "adham_maker_log_v1";
+var SIG_LEN   = 20;
+/* نفس مفتاح التوقيع اللي في الموقع — لازم يفضل زي ما هو */
+var KEY_PARTS = ["qRtJ2VfgrRc","5RC4s9vhvb4","P9SLiblq6BY","CYtXywWsl_Q"];
+
+/* الأصناف الـ١٢ زي ما هي في الموقع — الأسماء والترتيب ثابتين */
+var CATALOG = [
+  {id:"shirt",   name:"قميص"},
+  {id:"tshirt",  name:"تيشيرت"},
+  {id:"pants",   name:"بنطلون"},
+  {id:"jacket",  name:"جاكيت"},
+  {id:"suit",    name:"بدلة كاملة"},
+  {id:"dress",   name:"فستان"},
+  {id:"skirt",   name:"جيبة"},
+  {id:"sheet",   name:"ملاية"},
+  {id:"blanket", name:"لحاف / بطانية", big:true},
+  {id:"towel",   name:"فوطة"},
+  {id:"blouse",  name:"بلوزة"},
+  {id:"abaya",   name:"عباية"}
+];
+
+var DEFAULT_PRICES = {
+  shirt:   {wash:15, iron:15, both:25,  dry:45},
+  tshirt:  {wash:15, iron:12, both:22,  dry:40},
+  pants:   {wash:18, iron:15, both:28,  dry:45},
+  jacket:  {wash:35, iron:25, both:50,  dry:80},
+  suit:    {wash:70, iron:50, both:100, dry:150},
+  dress:   {wash:40, iron:25, both:55,  dry:90},
+  skirt:   {wash:20, iron:15, both:30,  dry:50},
+  sheet:   {wash:25, iron:15, both:35,  dry:55},
+  blanket: {wash:60, iron:30, both:80,  dry:100},
+  towel:   {wash:10, iron:8,  both:15,  dry:25},
+  blouse:  {wash:18, iron:15, both:28,  dry:45},
+  abaya:   {wash:30, iron:20, both:45,  dry:70}
+};
+
+var SERVICES = ["wash","iron","both","dry"];
+var SERVICE_NAMES = {wash:"غسيل", iron:"كي", both:"غسيل وكي", dry:"تنظيف جاف"};
+
+/* ====== أدوات الترميز والتوقيع (زي الموقع بالظبط) ====== */
+function b64uToBytes(str){
+  var s = String(str).replace(/-/g, "+").replace(/_/g, "/");
+  while(s.length % 4) s += "=";
+  var bin = atob(s), out = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function bytesToB64u(bytes){
+  var bin = "";
+  for(var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function keyBytes(){ return new TextEncoder().encode(KEY_PARTS.join("")); }
+function sign(payloadB64){
+  var enc = new TextEncoder();
+  return window.crypto.subtle
+    .importKey("raw", keyBytes(), {name:"HMAC", hash:"SHA-256"}, false, ["sign"])
+    .then(function(k){ return window.crypto.subtle.sign("HMAC", k, enc.encode(payloadB64)); })
+    .then(function(mac){ return bytesToB64u(new Uint8Array(mac)).slice(0, SIG_LEN); });
+}
+
+/* ====== تواريخ ====== */
+function midnight(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function addDays(d, n){ var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+function ymd(d){
+  var m = d.getMonth() + 1, day = d.getDate();
+  return d.getFullYear() + "-" + (m < 10 ? "0" + m : m) + "-" + (day < 10 ? "0" + day : day);
+}
+function arDate(d){
+  try { return d.toLocaleDateString("ar-EG-u-nu-latn", {day:"numeric", month:"long", year:"numeric"}); }
+  catch(e){ return ymd(d); }
+}
+
+/* يحوّل أي شكل رقم لصيغة دولية بلا + ولا أصفار: 01012345678 → 201012345678 */
+function normalizeWa(raw){
+  var d = String(raw || "").replace(/[^\d]/g, "");
+  if(!d) return "";
+  if(d.indexOf("00") === 0) d = d.slice(2);
+  else if(d.charAt(0) === "0") d = "20" + d.slice(1);
+  else if(d.length === 10 && d.charAt(0) === "1") d = "20" + d;
+  return d;
+}
+
+/* ====== توليد كود التفعيل ====== */
+/* نفس صيغة الموقع: v2|تاريخ الانتهاء|عدد الأيام|اسم المحل
+   عشان سطر الفوتر يبان «تجربة مجانية» لما المدة ٧ أيام أو أقل */
+function makeCode(shop, end, days){
+  var payload = "v2|" + ymd(end) + "|" + days + "|" + shop;
+  var p64 = bytesToB64u(new TextEncoder().encode(payload));
+  return sign(p64).then(function(sig){ return "ADHAM." + p64 + "." + sig; });
+}
+
+/* ====== أدوات الواجهة ====== */
+function el(id){ return document.getElementById(id); }
+function setMsg(node, kind, text){ node.className = "msg" + (kind ? " " + kind : ""); node.textContent = text || ""; }
+function copyText(text, btn){
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = "تم النسخ ✅";
+    setTimeout(function(){ btn.textContent = old; }, 1400);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ legacy(text, done); });
+  } else legacy(text, done);
+}
+function legacy(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  var ok = false;
+  try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+  document.body.removeChild(ta);
+  if(ok) done();
+}
+
+/* ====== الألوان ====== */
+function hex2rgb(h){
+  var m = /^#?([0-9a-f]{6})$/i.exec(String(h || "").trim());
+  if(!m) return null;
+  var n = parseInt(m[1], 16);
+  return {r:(n>>16)&255, g:(n>>8)&255, b:n&255};
+}
+function rgb2hex(c){
+  function p(x){ var s = Math.max(0, Math.min(255, Math.round(x))).toString(16); return s.length < 2 ? "0" + s : s; }
+  return "#" + p(c.r) + p(c.g) + p(c.b);
+}
+function mix(c, target, t){ return {r:c.r+(target-c.r)*t, g:c.g+(target-c.g)*t, b:c.b+(target-c.b)*t}; }
+function shade(c, t){ return mix(c, 0, t); }
+
+/* ====== قراءة القالب ====== */
+var TEMPLATE = null, TEMPLATE_ERR = "";
+
+function loadTemplate(){
+  return fetch("index.html", {cache:"no-store"})
+    .then(function(r){
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    })
+    .then(function(txt){
+      if(txt.indexOf("licenceLocked") < 0 || txt.indexOf("KEY_PARTS") < 0){
+        throw new Error("الملف اللي رجع مش قالب الموقع");
+      }
+      TEMPLATE = txt;
+      el("tplHint").textContent = "القالب محمّل من index.html (" + Math.round(txt.length / 1024) + " كيلوبايت) — أي تعديل في الموقع الأساسي بيوصل للنسخ الجديدة لوحده.";
+      el("genBtn").disabled = false;
+    })
+    .catch(function(e){
+      TEMPLATE_ERR = String(e && e.message || e);
+      el("tplHint").textContent = "مش قادر أحمّل index.html — لازم الصفحة دي تتفتح من نفس لينك الموقع (https).";
+      el("genBtn").disabled = true;
+    });
+}
+
+/* ====== بناء النسخة ====== */
+function escHtml(s){
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+/* قيمة آمنة جوه سلسلة JS: JSON.stringify + هروب من علامات الوسم */
+function escJs(s){
+  return JSON.stringify(String(s)).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+}
+
+function pricesBlock(prices){
+  var lines = CATALOG.map(function(c){
+    var p = prices[c.id];
+    return "  " + c.id + ":{wash:" + p.wash + ", iron:" + p.iron + ", both:" + p.both + ", dry:" + p.dry + "}";
+  });
+  return "var PRICES = {\n" + lines.join(",\n") + "\n};";
+}
+function typesBlock(prices){
+  var lines = CATALOG.map(function(c){
+    var p = prices[c.id];
+    return "  {id:" + JSON.stringify(c.id) + ", name:" + JSON.stringify(c.name) +
+      ", p:[" + [p.wash, p.iron, p.both, p.dry].join(",") + "]" + (c.big ? ", big:true" : "") + "}";
+  });
+  return "var TYPES = [\n" + lines.join(",\n") + "\n];";
+}
+
+function buildCopy(cfg){
+  var html = TEMPLATE;
+  var used = [];
+
+  function rep(anchor, replacement, label){
+    var i = html.indexOf(anchor);
+    if(i < 0) throw new Error("القالب اتغيّر: مش لاقي «" + (label || anchor) + "» في index.html");
+    if(html.indexOf(anchor, i + 1) >= 0) throw new Error("القالب فيه تكرار لـ«" + (label || anchor) + "»");
+    html = html.slice(0, i) + replacement + html.slice(i + anchor.length);
+    used.push(label || anchor);
+  }
+  function repRe(re, replacement, label, expectCount){
+    var m = html.match(re);
+    if(!m) throw new Error("القالب اتغيّر: مش لاقي «" + label + "»");
+    if(m.length > 1) throw new Error("القالب فيه تكرار لـ«" + label + "»");
+    html = html.replace(re, function(){ return replacement; });
+    used.push(label);
+  }
+
+  var name  = escHtml(cfg.name);
+  var nameJ = escJs(cfg.name);
+
+  /* --- اسم المحل --- */
+  rep("<title>أدهم كلين — اطلب</title>", "<title>" + name + " — اطلب</title>", "عنوان الصفحة");
+  rep('content="أدهم كلين — مغسلة ومكوجي.', 'content="' + name + ' — مغسلة ومكوجي.', "وصف الصفحة");
+  rep('<h1 id="lockTitle">أدهم كلين</h1>', '<h1 id="lockTitle">' + name + '</h1>', "اسم المحل في شاشة القفل");
+  rep('<h1 id="shopName">أدهم كلين</h1>', '<h1 id="shopName">' + name + '</h1>', "اسم المحل في الهيدر");
+  rep("<h2>أدهم كلين — مغسلة ومكوجي</h2>", "<h2>" + name + " — مغسلة ومكوجي</h2>", "اسم المحل في صفحة المحل");
+  rep("<h2>ليه أدهم كلين؟</h2>", "<h2>ليه " + name + "؟</h2>", "اسم المحل في قسم المميزات");
+  rep('<div><span>أدهم كلين</span><span class="sep">·</span>', '<div><span>' + name + '</span><span class="sep">·</span>', "اسم المحل في الفوتر");
+  rep('var SHOP_NAME = "أدهم كلين";', "var SHOP_NAME = " + nameJ + ";", "إعداد اسم المحل");
+
+  /* --- رقم الواتساب --- */
+  rep('<a href="https://wa.me/201010514811">01010514811</a>',
+      '<a href="https://wa.me/' + cfg.wa + '">' + escHtml(cfg.phoneDisplay) + '</a>', "رقم الواتساب في شاشة القفل");
+  rep('<span class="v" id="shopPhone" dir="ltr">01010514811</span>',
+      '<span class="v" id="shopPhone" dir="ltr">' + escHtml(cfg.phoneDisplay) + '</span>', "رقم المحل في صفحة المحل");
+  rep('var SHOP_WA   = "201010514811";', "var SHOP_WA   = " + escJs(cfg.wa) + ";", "إعداد رقم الواتساب");
+
+  /* --- العنوان --- */
+  rep('var SHOP_ADDR = "";', "var SHOP_ADDR = " + escJs(cfg.addr) + ";", "إعداد العنوان");
+
+  /* --- المواعيد --- */
+  rep("var OPEN_TIME  = 9;", "var OPEN_TIME  = " + cfg.open + ";", "ساعة الفتح");
+  rep("var CLOSE_TIME = 23;", "var CLOSE_TIME = " + cfg.close + ";", "ساعة القفل");
+
+  /* --- التوصيل --- */
+  rep("var DELIVERY_FEE = 15;", "var DELIVERY_FEE = " + cfg.fee + ";", "إعداد سعر التوصيل");
+  rep('<strong id="cFee">15 ج.م</strong>', '<strong id="cFee">' + cfg.fee + ' ج.م</strong>', "سعر التوصيل في الكارت");
+  rep('<div class="v" id="shopFee">15 ج.م</div>', '<div class="v" id="shopFee">' + cfg.fee + ' ج.م</div>', "سعر التوصيل في صفحة المحل");
+  rep('<span id="shopFee2">15 ج.م</span>', '<span id="shopFee2">' + cfg.fee + ' ج.م</span>', "سعر التوصيل في المميزات");
+
+  /* --- الأسعار --- */
+  repRe(/var TYPES = \[[\s\S]*?\n\];/, typesBlock(cfg.prices), "جدول الأصناف");
+  repRe(/var PRICES = \{[\s\S]*?\n\};/, pricesBlock(cfg.prices), "جدول الأسعار");
+
+  /* --- اللون --- */
+  if(cfg.color){
+    var base = hex2rgb(cfg.color);
+    var c600 = rgb2hex(shade(base, .20));
+    var c700 = rgb2hex(shade(base, .35));
+    var c50  = rgb2hex(mix(base, 255, .94));
+    var line = rgb2hex(mix(base, 255, .72));
+    var deep = rgb2hex(shade(base, .62));
+    rep('<meta name="theme-color" content="#0d7490">', '<meta name="theme-color" content="' + cfg.color + '">', "لون المتصفح");
+    rep("--brand:#0d7490;", "--brand:" + cfg.color + ";", "اللون الأساسي");
+    rep("--brand-600:#0a5c73;", "--brand-600:" + c600 + ";", "تدرّج اللون ١");
+    rep("--brand-700:#084a5c;", "--brand-700:" + c700 + ";", "تدرّج اللون ٢");
+    rep("--brand-50:#ecfeff;", "--brand-50:" + c50 + ";", "خلفية اللون");
+    rep("--brand-line:#b8e6f0;", "--brand-line:" + line + ";", "حدود اللون");
+    rep("background:linear-gradient(160deg,#0d7490 0%,#084a5c 58%,#05303c 100%);",
+        "background:linear-gradient(160deg," + cfg.color + " 0%," + c700 + " 58%," + deep + " 100%);",
+        "خلفية شاشة القفل");
+  }
+
+  /* --- فحص أمان: القفل والمفتاح زي ما هما --- */
+  if(html.indexOf(KEY_PARTS.join('","')) < 0) throw new Error("مفتاح التوقيع اتغيّر في النسخة");
+  if(html.indexOf('if(parts[0].toUpperCase() !== "ADHAM")') < 0) throw new Error("فحص القفل مش موجود في النسخة");
+
+  return {html:html, used:used};
+}
+
+/* ====== فحص النسخة اللي اتولدت ====== */
+function verifyCopy(html, cfg){
+  var checks = [];
+  function ok(label, cond){ checks.push({label:label, ok:!!cond}); }
+
+  ok("اسم المحل «" + cfg.name + "» موجود في النسخة", html.indexOf(cfg.name) >= 0);
+  ok("رقم الواتساب " + cfg.phoneDisplay + " موجود", html.indexOf(cfg.phoneDisplay) >= 0 && html.indexOf(cfg.wa) >= 0);
+  ok("سعر التوصيل " + cfg.fee + " ج.م", html.indexOf("var DELIVERY_FEE = " + cfg.fee + ";") >= 0);
+  var priceHits = 0;
+  CATALOG.forEach(function(c){
+    var p = cfg.prices[c.id];
+    if(html.indexOf(c.id + ":{wash:" + p.wash + ", iron:" + p.iron + ", both:" + p.both + ", dry:" + p.dry + "}") >= 0) priceHits++;
+  });
+  ok("أسعار الـ١٢ صنف (" + priceHits + "/12)", priceHits === 12);
+  ok("شاشة القفل + نفس مفتاح التوقيع", html.indexOf("licenceLocked") >= 0 && html.indexOf(KEY_PARTS.join('","')) >= 0);
+  ok("القفل بيدعم كود التجربة (v2)", html.indexOf('f[0] === "v2"') >= 0 && html.indexOf("lic.trial") >= 0);
+  ok("الحاسبة وجدول الأسعار", html.indexOf("function priceOf(") >= 0 && html.indexOf("var PRICES = {") >= 0);
+  ok("المواعيد " + cfg.open + "–" + cfg.close, html.indexOf("var OPEN_TIME  = " + cfg.open + ";") >= 0 && html.indexOf("var CLOSE_TIME = " + cfg.close + ";") >= 0);
+  if(cfg.addr) ok("العنوان", html.indexOf(cfg.addr.replace(/</g, "\\u003c")) >= 0 || html.indexOf(cfg.addr) >= 0);
+  if(cfg.color) ok("اللون " + cfg.color, html.indexOf("--brand:" + cfg.color + ";") >= 0);
+  ok("اسم المحل القديم مش فاضل في النصوص", html.indexOf("أدهم كلين") < 0 || cfg.name === "أدهم كلين");
+  return checks;
+}
+
+/* ====== السجل ====== */
+function readLog(){
+  try{
+    var raw = localStorage.getItem(LOG_KEY);
+    var arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  }catch(e){ return []; }
+}
+function writeLog(arr){
+  try { localStorage.setItem(LOG_KEY, JSON.stringify(arr.slice(0, 40))); } catch(e){}
+}
+function renderLog(){
+  var arr = readLog(), ul = el("logList");
+  ul.innerHTML = "";
+  el("logHint").classList.toggle("hidden", arr.length > 0);
+  arr.forEach(function(it){
+    var li = document.createElement("li");
+    var head = document.createElement("div");
+    head.innerHTML = "<b>" + escHtml(it.shop || "") + "</b> · لحد " + escHtml(it.expText || it.expDate || "") +
+      (it.at ? " · اتولدت " + escHtml(arDate(new Date(it.at))) : "");
+    var code = document.createElement("div");
+    code.className = "log-code";
+    code.textContent = it.code || "";
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "ghost sm"; btn.textContent = "نسخ الكود";
+    btn.style.marginTop = "6px";
+    btn.onclick = function(){ copyText(it.code || "", btn); };
+    li.appendChild(head); li.appendChild(code); li.appendChild(btn);
+    ul.appendChild(li);
+  });
+}
+
+/* ====== الفورم ====== */
+function hourOptions(sel, value){
+  var out = [];
+  for(var h = 0; h < 24; h++){
+    var suffix = (h < 12) ? "ص" : "م";
+    var hh = h % 12; if(hh === 0) hh = 12;
+    out.push('<option value="' + h + '"' + (h === value ? " selected" : "") + ">" + hh + " " + suffix + " (" + h + ")</option>");
+  }
+  sel.innerHTML = out.join("");
+}
+function renderPriceRows(prices){
+  var body = el("priceRows");
+  body.innerHTML = "";
+  CATALOG.forEach(function(c){
+    var tr = document.createElement("tr");
+    var th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = c.name;
+    tr.appendChild(th);
+    SERVICES.forEach(function(s){
+      var td = document.createElement("td");
+      var inp = document.createElement("input");
+      inp.type = "number";
+      inp.min = "0"; inp.max = "5000"; inp.step = "1";
+      inp.inputMode = "numeric";
+      inp.id = "p_" + c.id + "_" + s;
+      inp.value = prices[c.id][s];
+      td.appendChild(inp);
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+}
+function readPrices(){
+  var out = {}, bad = [];
+  CATALOG.forEach(function(c){
+    out[c.id] = {};
+    SERVICES.forEach(function(s){
+      var v = el("p_" + c.id + "_" + s).value.trim();
+      var n = Number(v);
+      if(v === "" || !isFinite(n) || n < 0 || n > 5000 || Math.round(n) !== n) bad.push(c.name + " — " + SERVICE_NAMES[s]);
+      out[c.id][s] = Math.round(n);
+    });
+  });
+  return {prices:out, bad:bad};
+}
+
+/* ====== بوابة الـ PIN ====== */
+function openApp(){
+  el("gate").classList.add("hidden");
+  el("app").classList.remove("hidden");
+}
+el("pinBtn").onclick = function(){
+  if(el("pin").value.trim() === OWNER_PIN){
+    try { sessionStorage.setItem(GATE_KEY, "1"); } catch(e){}
+    setMsg(el("pinMsg"), "", "");
+    openApp();
+  } else {
+    setMsg(el("pinMsg"), "err", "الـ PIN غلط.");
+    el("pin").value = "";
+    el("pin").focus();
+  }
+};
+el("pin").addEventListener("keydown", function(e){
+  if(e.key === "Enter"){ e.preventDefault(); el("pinBtn").click(); }
+});
+
+/* ====== توليد النسخة ====== */
+var lastCode = "", lastMsg = "", lastHtml = "", lastName = "";
+
+el("genBtn").onclick = function(){
+  setMsg(el("genMsg"), "", "");
+  if(!TEMPLATE){ setMsg(el("genMsg"), "err", "القالب مش محمّل" + (TEMPLATE_ERR ? " (" + TEMPLATE_ERR + ")" : "") + " — افتح الصفحة من لينك الموقع."); return; }
+
+  var name = el("name").value.trim();
+  if(!name){ setMsg(el("genMsg"), "err", "اكتب اسم المحل."); el("name").focus(); return; }
+
+  var phoneRaw = el("phone").value;
+  var wa = normalizeWa(phoneRaw);
+  if(!(wa.length >= 10 && wa.length <= 15)){
+    setMsg(el("genMsg"), "err", "رقم الواتساب مش مظبوط — اكتبه زي ٠١٠١٢٣٤٥٦٧٨.");
+    el("phone").focus(); return;
+  }
+  var phoneDisplay = wa.indexOf("20") === 0 ? "0" + wa.slice(2) : wa;
+
+  var addr = el("addr").value.trim();
+  if(addr.length > 120){ setMsg(el("genMsg"), "err", "العنوان طويل — اختصره."); return; }
+
+  var open = Number(el("open").value), close = Number(el("close").value);
+  if(!(open >= 0 && open <= 23 && close >= 1 && close <= 24) || open >= close){
+    setMsg(el("genMsg"), "err", "المواعيد مش مظبوطة — ساعة الفتح لازم تكون قبل ساعة القفل.");
+    return;
+  }
+
+  var fee = Number(el("fee").value);
+  if(!isFinite(fee) || fee < 0 || fee > 500 || Math.round(fee) !== fee){
+    setMsg(el("genMsg"), "err", "سعر التوصيل لازم يكون رقم من ٠ لـ٥٠٠.");
+    el("fee").focus(); return;
+  }
+
+  var days = Number(el("days").value);
+  if(!isFinite(days) || days < 1 || days > 3650 || Math.round(days) !== days){
+    setMsg(el("genMsg"), "err", "مدة التفعيل لازم تكون من ١ لـ٣٦٥٠ يوم.");
+    el("days").focus(); return;
+  }
+
+  var pr = readPrices();
+  if(pr.bad.length){
+    setMsg(el("genMsg"), "err", "في أسعار ناقصة أو مش أرقام: " + pr.bad.slice(0, 4).join(" · ") + (pr.bad.length > 4 ? " …" : ""));
+    return;
+  }
+
+  var color = el("color").value;
+  var cfg = {
+    name:name, wa:wa, phoneDisplay:phoneDisplay, addr:addr,
+    open:open, close:close, fee:fee, prices:pr.prices,
+    color: (color && color.toLowerCase() !== "#0d7490") ? color : ""
+  };
+
+  var built;
+  try { built = buildCopy(cfg); }
+  catch(e){
+    setMsg(el("genMsg"), "err", String(e && e.message || e));
+    return;
+  }
+
+  lastHtml = built.html;
+  lastName = name;
+
+  /* التنزيل */
+  try{
+    var blob = new Blob([built.html], {type:"text/html;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "index.html";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }catch(e){
+    setMsg(el("genMsg"), "err", "المتصفح منع تنزيل الملف — جرب من Chrome.");
+  }
+
+  /* الفحوصات */
+  var checks = verifyCopy(built.html, cfg);
+  var chkUl = el("outChecks");
+  chkUl.innerHTML = "";
+  var allOK = true;
+  checks.forEach(function(c){
+    var li = document.createElement("li");
+    li.className = c.ok ? "yes" : "no";
+    li.textContent = (c.ok ? "✓ " : "✕ ") + c.label;
+    if(!c.ok) allOK = false;
+    chkUl.appendChild(li);
+  });
+
+  /* كود التفعيل */
+  var end = addDays(midnight(new Date()), days - 1);
+  setMsg(el("genMsg"), "", "بيوقّع كود التفعيل…");
+  makeCode(name, end, days).then(function(code){
+    lastCode = code;
+    var expText = arDate(end);
+    var trial = days <= 7;
+    el("outFile").textContent = "index.html";
+    el("outMeta").innerHTML =
+      "المحل: <b>" + escHtml(name) + "</b><br>" +
+      "حجم الملف: <b>" + Math.round(built.html.length / 1024) + " كيلوبايت</b><br>" +
+      "نوع الكود: <b>" + (trial ? "تجربة مجانية " + days + " أيام" : "اشتراك " + days + " يوم") + "</b><br>" +
+      "كود التفعيل صالح لحد <b>" + expText + "</b> (" + ymd(end) + ")";
+
+    el("outCode").textContent = code;
+
+    lastMsg =
+      "أهلاً 👋 موقع " + name + " جاهز.\n\n" +
+      (trial
+        ? "جرّبه أول " + days + " أيام مجانًا — من غير أي التزام. وبعد الأسبوع، لو عجبك، بنكمل بالاشتراك.\n\n"
+        : "الاشتراك " + days + " يوم من تاريخ التفعيل.\n\n") +
+      "اللينك: [حط اللينك هنا]\n" +
+      "كود التفعيل: " + code + "\n" +
+      "صالح لحد " + expText + " (" + days + " يوم).\n\n" +
+      "افتح اللينك، اكتب الكود في خانة «كود التفعيل» واضغط تفعيل — الموقع هيفتح على طول.\n" +
+      "ولو احتاجت أي حاجة كلّمني.";
+    el("outMsg").value = lastMsg;
+
+    el("out").classList.remove("hidden");
+    setMsg(el("genMsg"), allOK ? "ok" : "err",
+      allOK ? "النسخة جاهزة والفحوصات كلها تمام ✅" : "النسخة طلعت بس فيه فحص مش تمام — بص على القائمة تحت.");
+
+    var arr = readLog();
+    arr.unshift({shop:name, code:code, expDate:ymd(end), expText:expText, days:days, at:Date.now()});
+    writeLog(arr);
+    renderLog();
+  }).catch(function(){
+    setMsg(el("genMsg"), "err", "مش قادر يوقّع الكود — افتح الصفحة على https.");
+  });
+};
+
+document.querySelectorAll("[data-days]").forEach(function(b){
+  b.onclick = function(){ el("days").value = b.getAttribute("data-days"); };
+});
+el("resetPrices").onclick = function(){ renderPriceRows(DEFAULT_PRICES); };
+
+el("copyCode").onclick = function(){ if(lastCode) copyText(lastCode, el("copyCode")); };
+el("copyMsg").onclick  = function(){ if(lastMsg) copyText(el("outMsg").value || lastMsg, el("copyMsg")); };
+el("preview").onclick = function(){
+  if(!lastHtml) return;
+  var url = URL.createObjectURL(new Blob([lastHtml], {type:"text/html;charset=utf-8"}));
+  var w = window.open(url, "_blank");
+  if(!w) setMsg(el("genMsg"), "err", "المتصفح منع فتح المعاينة — اسمح بالنوافذ المنبثقة.");
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+};
+el("clearLog").onclick = function(){ writeLog([]); renderLog(); };
+
+/* ====== التشغيل ====== */
+hourOptions(el("open"), 9);
+hourOptions(el("close"), 23);
+renderPriceRows(DEFAULT_PRICES);
+renderLog();
+el("genBtn").disabled = true;
+loadTemplate();
+try {
+  if(sessionStorage.getItem(GATE_KEY) === "1") openApp();
+} catch(e){}
+})();
+</script>
+</body>
+</html>
