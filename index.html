@@ -638,6 +638,7 @@
 "use strict";
 
 var LIC_KEY  = "adham_lic_v1";
+var LIC_SHOP = "أدهم كلين";   /* اسم المحل صاحب الكود — بيتغيّر في نسخ المحلات */
 var SIG_LEN  = 20;
 var KEY_PARTS = ["qRtJ2VfgrRc","5RC4s9vhvb4","P9SLiblq6BY","CYtXywWsl_Q"];
 
@@ -654,6 +655,7 @@ function bytesToB64u(bytes){
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 function licenceKeyBytes(){ return new TextEncoder().encode(KEY_PARTS.join("")); }
+function normShop(s){ return String(s || "").replace(/\s+/g, "").toLowerCase(); }
 
 function readLicence(){
   try{
@@ -725,8 +727,11 @@ function checkCode(code){
       var exp = new Date(f[1] + "T23:59:59");
       if(isNaN(exp.getTime())) throw {kind:"format"};
       if(exp.getTime() <= Date.now()) throw {kind:"expired"};
+      var shopName = f.slice(days === null ? 2 : 3).join("|").trim();
+      /* الكود بيخص محل واحد بس — كود محل تاني مش بيفتح النسخة دي */
+      if(normShop(shopName) !== normShop(LIC_SHOP)) throw {kind:"othershop"};
       return {
-        shop: f.slice(days === null ? 2 : 3).join("|").trim(),
+        shop: shopName,
         expDate: f[1], exp: exp.toISOString(),
         days: days, trial: days !== null && days <= 7
       };
@@ -747,6 +752,7 @@ if(!lic){
     format:   "الكود مش مكتمل — اتأكد إنك نسخت الكود كله زي ما وصلك.",
     wrong:    "الكود ده مش صحيح — راجع الكود اللي وصلك من صاحب الموقع.",
     expired:  "الكود ده انتهت مدته — محتاج كود جديد من صاحب الموقع.",
+    othershop:"الكود ده لمحل تاني — كلّم صاحب الموقع يبعتلك كود المحل ده.",
     nocrypto: "المتصفح ده مش قادر يتحقق من الكود. افتح اللينك من Chrome أو Safari.",
     store:    "المتصفح مش بيسمح بالتخزين — اسمح بالكوكيز والتخزين وجرب تاني."
   };

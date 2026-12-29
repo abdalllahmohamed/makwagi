@@ -356,6 +356,16 @@ function escJs(s){
   return JSON.stringify(String(s)).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
 }
 
+/* بصمة قصيرة لاسم المحل — عشان كل نسخة يبقى ليها مفتاح تخزين خاص بيها */
+function hashName(s){
+  var h = 0x811c9dc5, str = String(s || "");
+  for(var i = 0; i < str.length; i++){
+    h ^= str.charCodeAt(i);
+    h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+  }
+  return ("0000000" + h.toString(16)).slice(-8);
+}
+
 function pricesBlock(prices){
   var lines = CATALOG.map(function(c){
     var p = prices[c.id];
@@ -403,6 +413,12 @@ function buildCopy(cfg){
   rep("<h2>ليه أدهم كلين؟</h2>", "<h2>ليه " + name + "؟</h2>", "اسم المحل في قسم المميزات");
   rep('<div><span>أدهم كلين</span><span class="sep">·</span>', '<div><span>' + name + '</span><span class="sep">·</span>', "اسم المحل في الفوتر");
   rep('var SHOP_NAME = "أدهم كلين";', "var SHOP_NAME = " + nameJ + ";", "إعداد اسم المحل");
+
+  /* --- عزل الاشتراك: مفتاح تخزين خاص بالمحل ده + الكود بيخصه هو بس --- */
+  var licKey = "lic_v1_" + hashName(cfg.name);
+  rep('localStorage.getItem("adham_lic_v1")', "localStorage.getItem(" + JSON.stringify(licKey) + ")", "مفتاح التخزين في الفحص السريع");
+  rep('var LIC_KEY  = "adham_lic_v1";', "var LIC_KEY  = " + JSON.stringify(licKey) + ";", "مفتاح التخزين في القفل");
+  rep('var LIC_SHOP = "أدهم كلين";', "var LIC_SHOP = " + nameJ + ";", "اسم المحل اللي الكود بيخصه");
 
   /* --- رقم الواتساب --- */
   rep('<a href="https://wa.me/201010514811">01010514811</a>',
@@ -470,6 +486,7 @@ function verifyCopy(html, cfg){
   ok("أسعار الـ١٢ صنف (" + priceHits + "/12)", priceHits === 12);
   ok("شاشة القفل + نفس مفتاح التوقيع", html.indexOf("licenceLocked") >= 0 && html.indexOf(KEY_PARTS.join('","')) >= 0);
   ok("القفل بيدعم كود التجربة (v2)", html.indexOf('f[0] === "v2"') >= 0 && html.indexOf("lic.trial") >= 0);
+  ok("الاشتراك معزول للمحل ده", html.indexOf("var LIC_SHOP = " + JSON.stringify(cfg.name)) >= 0 && html.indexOf("adham_lic_v1") < 0);
   ok("الحاسبة وجدول الأسعار", html.indexOf("function priceOf(") >= 0 && html.indexOf("var PRICES = {") >= 0);
   ok("المواعيد " + cfg.open + "–" + cfg.close, html.indexOf("var OPEN_TIME  = " + cfg.open + ";") >= 0 && html.indexOf("var CLOSE_TIME = " + cfg.close + ";") >= 0);
   if(cfg.addr) ok("العنوان", html.indexOf(cfg.addr.replace(/</g, "\\u003c")) >= 0 || html.indexOf(cfg.addr) >= 0);
