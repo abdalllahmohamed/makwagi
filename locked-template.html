@@ -346,7 +346,12 @@
     background:var(--brand-50);border:1.5px solid var(--brand-line);color:var(--brand);
   }
   .lock-card h1{font-size:21px;color:var(--brand-700);margin:0 0 5px}
-  .lock-sub{font-size:13.5px;color:var(--muted);line-height:1.75;margin:0 0 18px}
+  .lock-sub{font-size:13.5px;color:var(--muted);line-height:1.75;margin:0 0 12px}
+  .lock-note{
+    font-size:12.5px;font-weight:800;color:var(--brand-700);
+    background:var(--brand-50);border:1px solid var(--brand-line);
+    border-radius:10px;padding:9px 11px;margin:0 0 16px;line-height:1.7;
+  }
   .lock-lbl{display:block;text-align:right;font-size:12.5px;font-weight:800;color:var(--ink-2);margin-bottom:6px}
   .lock-input{
     width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;
@@ -381,6 +386,7 @@
     </div>
     <h1 id="lockTitle">أدهم كلين</h1>
     <p class="lock-sub">الموقع مقفول. اكتب كود التفعيل اللي وصلك من صاحب الموقع عشان تفتحه.</p>
+    <p class="lock-note">🎁 أول أسبوع تجربة مجانية — بيبدأ من أول ما تدخل الكود.</p>
     <label class="lock-lbl" for="lockCode">كود التفعيل</label>
     <input class="lock-input" id="lockCode" type="text" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ADHAM.xxxxxxx.xxxx">
     <button class="lock-btn" id="lockBtn" type="button">تفعيل</button>
@@ -641,6 +647,8 @@ var LIC_KEY  = "adham_lic_v1";
 var LIC_SHOP = "أدهم كلين";   /* اسم المحل صاحب الكود — بيتغيّر في نسخ المحلات */
 var SIG_LEN  = 20;
 var KEY_PARTS = ["qRtJ2VfgrRc","5RC4s9vhvb4","P9SLiblq6BY","CYtXywWsl_Q"];
+/* الكود نفسه صالح للاستخدام ٣٠ يوم من يوم توليده — والمدة بتبدأ من لحظة التفعيل */
+var CODE_VALID_DAYS = 30;
 
 function b64uToBytes(str){
   var s = String(str).replace(/-/g, "+").replace(/_/g, "/");
@@ -673,6 +681,10 @@ function arDate(d){
 }
 function daysLeft(exp){
   return Math.max(0, Math.ceil((new Date(exp).getTime() - Date.now()) / 86400000));
+}
+function ymdLocal(d){
+  function two(n){ return ("0" + n).slice(-2); }
+  return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
 }
 
 /* سطر الاشتراك في الفوتر: اسم المحل + تاريخ الانتهاء + فاضل كام يوم */
@@ -715,7 +727,27 @@ function checkCode(code){
       try { txt = new TextDecoder().decode(b64uToBytes(payload)); }
       catch(e){ throw {kind:"format"}; }
       var f = txt.split("|");
-      /* v1: v1|تاريخ الانتهاء|اسم المحل — v2: v2|تاريخ الانتهاء|عدد الأيام|اسم المحل */
+      /* v1: v1|تاريخ الانتهاء|اسم المحل
+         v2: v2|تاريخ الانتهاء|عدد الأيام|اسم المحل
+         v3: v3|تاريخ توليد الكود|عدد الأيام|اسم المحل — العدّ بيبدأ من لحظة التفعيل */
+      if(f[0] === "v3"){
+        if(f.length < 4 || !/^\d{1,4}$/.test(f[2])) throw {kind:"format"};
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(f[1])) throw {kind:"format"};
+        var d3 = parseInt(f[2], 10);
+        if(!(d3 > 0)) throw {kind:"format"};
+        var shop3 = f.slice(3).join("|").trim();
+        if(normShop(shop3) !== normShop(LIC_SHOP)) throw {kind:"othershop"};
+        var lastUse = new Date(f[1] + "T23:59:59");
+        if(isNaN(lastUse.getTime())) throw {kind:"format"};
+        lastUse.setDate(lastUse.getDate() + CODE_VALID_DAYS);
+        if(lastUse.getTime() <= Date.now()) throw {kind:"stale"};
+        return {
+          shop: shop3, days: d3, trial: d3 <= 7,
+          startOnActivate: true, issued: f[1],
+          usableUntil: ymdLocal(lastUse),
+          exp: null, expDate: null
+        };
+      }
       var days = null;
       if(f[0] === "v2"){
         if(f.length < 4 || !/^\d{1,4}$/.test(f[2])) throw {kind:"format"};
@@ -752,6 +784,7 @@ if(!lic){
     format:   "الكود مش مكتمل — اتأكد إنك نسخت الكود كله زي ما وصلك.",
     wrong:    "الكود ده مش صحيح — راجع الكود اللي وصلك من صاحب الموقع.",
     expired:  "الكود ده انتهت مدته — محتاج كود جديد من صاحب الموقع.",
+    stale:    "الكود ده خلصت مدة صلاحيته (٣٠ يوم من توليده) — اطلب كود جديد من صاحب الموقع.",
     othershop:"الكود ده لمحل تاني — كلّم صاحب الموقع يبعتلك كود المحل ده.",
     nocrypto: "المتصفح ده مش قادر يتحقق من الكود. افتح اللينك من Chrome أو Safari.",
     store:    "المتصفح مش بيسمح بالتخزين — اسمح بالكوكيز والتخزين وجرب تاني."
@@ -768,10 +801,15 @@ if(!lic){
     btn.disabled = true;
     showMsg("", "بيتحقق من الكود…");
     checkCode(code).then(function(res){
+      /* v3: المدة بتبدأ من لحظة التفعيل — الكود نفسه ليه مدة صلاحية للاستخدام بس */
+      var expAt = res.startOnActivate
+        ? new Date(Date.now() + res.days * 86400000)
+        : new Date(res.exp);
       try{
         localStorage.setItem(LIC_KEY, JSON.stringify({
-          shop: res.shop, exp: res.exp, expDate: res.expDate,
+          shop: res.shop, exp: expAt.toISOString(), expDate: ymdLocal(expAt),
           days: res.days, trial: !!res.trial,
+          startedAt: Date.now(), issued: res.issued || null, usableUntil: res.usableUntil || null,
           code: String(code).replace(/\s+/g, ""), at: Date.now()
         }));
       }catch(e){
@@ -779,7 +817,8 @@ if(!lic){
         showMsg("err", MSGS.store);
         return;
       }
-      showMsg("ok", "تم التفعيل ✅ الموقع فتح لحد " + arDate(new Date(res.exp)) + " — بنحدّث الصفحة…");
+      showMsg("ok", (res.trial ? "تم التفعيل ✅ التجربة بدأت من دلوقتي، " + res.days + " يوم لحد " : "تم التفعيل ✅ المدة بدأت من دلوقتي، لحد ")
+        + arDate(expAt) + " — بنحدّث الصفحة…");
       setTimeout(function(){ location.reload(); }, 900);
     }).catch(function(err){
       btn.disabled = false;
