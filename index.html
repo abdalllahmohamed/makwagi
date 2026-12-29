@@ -214,8 +214,10 @@
   .bar{height:10px;background:#d9f1f9;border-radius:999px;overflow:hidden;margin:9px 0 7px}
   .bar i{display:block;height:100%;background:var(--brand);border-radius:999px;transition:width .25s ease}
   .loyal-msg{font-size:12.5px;color:#0c4a6e;font-weight:700}
+  .loyal-gift{margin-top:8px;background:#fff;border:1.5px dashed var(--brand-line);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:800;color:#0c4a6e;text-align:center;line-height:1.5}
   .loyal.free{background:var(--ok-bg);border-color:var(--ok-line)}
   .loyal.free .loyal-top,.loyal.free .loyal-msg{color:#166534}
+  .loyal.free .loyal-gift{color:#166534;border-color:var(--ok-line)}
   .loyal.free .bar i{background:#15803d}
 
   .banner{
@@ -420,6 +422,7 @@
 
       <div class="loyal hidden" id="cLoyalBox">
         <div class="loyal-top"><span>كارت العميل الدائم</span><span class="loyal-n" id="cLoyalCount">0 طلب</span></div>
+        <div class="loyal-gift">🎁 القطعة الـ١١ هدية مجانية</div>
         <div class="bar"><i id="cLoyalBar" style="width:0%"></i></div>
         <div class="loyal-msg" id="cLoyalMsg"></div>
       </div>
@@ -489,7 +492,7 @@
         </li>
         <li>
           <span class="feat-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="3.2" y="8.4" width="17.6" height="3.9" rx="1.1"/><path d="M5 12.3v7.2a1.1 1.1 0 0 0 1.1 1.1h11.8A1.1 1.1 0 0 0 19 19.5v-7.2"/><path d="M12 8.4v12.2"/><path d="M12 8.4S10.6 3.2 8.2 3.2a2.1 2.1 0 0 0 0 5.2Z"/><path d="M12 8.4s1.4-5.2 3.8-5.2a2.1 2.1 0 0 1 0 5.2Z"/></svg></span>
-          <div><div class="feat-t">كارت العميل الدائم</div><div class="feat-d">كل ١٠ طلبات، والطلب الـ١١ ببلاش — بيتحسب لوحده على رقمك.</div></div>
+          <div><div class="feat-t">كارت العميل الدائم</div><div class="feat-d">كل ١٠ طلبات، والقطعة الـ١١ هدية مجانية — بيتحسب لوحده على رقمك.</div></div>
         </li>
         <li>
           <span class="feat-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M13.2 2.6 4.8 13.6h6.1L9.4 21.4 19 9.9h-6.2z"/></svg></span>
@@ -1041,10 +1044,10 @@ function renderLoyalty(){
   el("cLoyalCount").textContent = info.count + " طلب";
   el("cLoyalBar").style.width = (info.free ? 100 : Math.round(info.inCycle / 10 * 100)) + "%";
   var msg;
-  if(info.free) msg = "🎉 الطلب ده ببلاش — كمّلت ١٠ طلبات";
-  else if(info.inCycle === 9) msg = "فاضل طلب واحد بس واللي بعده ببلاش 🔥";
-  else if(info.inCycle === 0) msg = "كارت جديد — " + info.remaining + " طلبات والـ11 ببلاش";
-  else msg = info.inCycle + " من 10 · فاضل " + info.remaining + " والـ11 ببلاش";
+  if(info.free) msg = "🎉 الطلب ده هدية — كمّلت ١٠ طلبات";
+  else if(info.inCycle === 9) msg = "فاضل طلب واحد بس واللي بعده هدية 🔥";
+  else if(info.inCycle === 0) msg = "كارت جديد — " + info.remaining + " طلبات والـ11 هدية";
+  else msg = info.inCycle + " من 10 · فاضل " + info.remaining + " والـ11 هدية";
   el("cLoyalMsg").textContent = msg;
 }
 
