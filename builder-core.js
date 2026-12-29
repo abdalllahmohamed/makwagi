@@ -15,6 +15,13 @@
       .replace(/</g, "\\u003c").replace(/>/g, "\\u003e")
       .replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
   }
+  /* محتوى سلسلة JS (من غير علامات تنصيص) — للقيم اللي بتتحط جوه "" في القالب */
+  function jsStr(s){
+    return String(s == null ? "" : s)
+      .replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r/g, "\\r").replace(/\n/g, "\\n")
+      .replace(/</g, "\\u003c").replace(/>/g, "\\u003e")
+      .replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+  }
   function hashName(s){
     var h = 0x811c9dc5, str = String(s || "");
     for(var i = 0; i < str.length; i++){
@@ -49,6 +56,36 @@
   }
   function mix(c, target, t){ return {r:c.r+(target-c.r)*t, g:c.g+(target-c.g)*t, b:c.b+(target-c.b)*t}; }
   function shade(c, t){ return mix(c, 0, t); }
+
+
+  /* ---------- أكواد التفعيل (نفس نظام الموقع: v3 = العدّ من لحظة التفعيل) ---------- */
+  var KEY_PARTS = ["qRtJ2VfgrRc","5RC4s9vhvb4","P9SLiblq6BY","CYtXywWsl_Q"];
+  var SIG_LEN = 20;
+  function b64uFromBytes(bytes){
+    var bin = "";
+    for(var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function ymdLocal(d){
+    function two(n){ return ("0" + n).slice(-2); }
+    return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
+  }
+  function makeCode(shop, days){
+    var issue = ymdLocal(new Date());
+    var payload = b64uFromBytes(new TextEncoder().encode("v3|" + issue + "|" + days + "|" + String(shop)));
+    var enc = new TextEncoder();
+    var keyBytes = enc.encode(KEY_PARTS.join(""));
+    var sign;
+    if(typeof crypto !== "undefined" && crypto.subtle){
+      sign = crypto.subtle.importKey("raw", keyBytes, {name:"HMAC", hash:"SHA-256"}, false, ["sign"])
+        .then(function(k){ return crypto.subtle.sign("HMAC", k, enc.encode(payload)); })
+        .then(function(mac){ return b64uFromBytes(new Uint8Array(mac)).slice(0, SIG_LEN); });
+    } else {
+      var nc = require("crypto");
+      sign = Promise.resolve(nc.createHmac("sha256", Buffer.from(KEY_PARTS.join(""))).update(payload).digest("base64url").slice(0, SIG_LEN));
+    }
+    return Promise.resolve(sign).then(function(sig){ return "ADHAM." + payload + "." + sig; });
+  }
 
   /* ---------- توليد الكود ---------- */
   function shopBlock(cfg){
@@ -133,6 +170,21 @@
     rep('"makwagi_customer_v1"', '"shop_' + tag + '_customer"', "مفتاح العميل");
     rep('"makwagi_customer_history_v1"', '"shop_' + tag + '_history"', "مفتاح الطلبات");
 
+    /* قفل الاشتراك: كل نسخة بتطلع مقفولة ومفتاحها واسمها ليها */
+    var isLocked = h.indexOf("licenceLocked") >= 0 || h.indexOf("@@SHOPNAME@@") >= 0;
+    var licKey = "lic_v1_" + tag;
+    var tokens = {
+      "@@LICKEY@@": licKey,
+      "@@SHOPNAME@@": jsStr(cfg.name),
+      "@@SHOPNAME_HTML@@": escHtml(cfg.name),
+      "@@WA@@": cfg.wa,
+      "@@PHONE@@": displayPhone(cfg.wa)
+    };
+    Object.keys(tokens).forEach(function(t){ h = h.split(t).join(tokens[t]); });
+    var left = h.match(/@@(LICKEY|SHOPNAME|SHOPNAME_HTML|WA|PHONE)@@/g);
+    if(left) throw new Error("القالب فيه علامة مش متستبدلة: " + left.join(", "));
+    if(!isLocked) throw new Error("القالب لازم يكون نسخة مقفولة");
+
     /* اللون */
     var base = hex2rgb(cfg.color);
     if(base){
@@ -158,10 +210,12 @@
     }));
     ok("الخدمات اتكتبت", cfg.services.every(function(s){ return html.indexOf("id:" + js(s.id)) >= 0; }));
     ok("الحاسبة وجدول الأسعار موجودين", html.indexOf("function priceOf(") >= 0 && html.indexOf("function renderPriceTable(") >= 0);
-    ok("مفيش شاشة قفل في النسخة", html.indexOf("lockScreen") < 0 && html.indexOf("licenceLocked") < 0);
-    ok("مفيش أثر لاسم المحل القديم", html.indexOf("أدهم") < 0);
+    ok("مفيش أثر لاسم المحل القديم", html.indexOf("أدهم كلين") < 0);
+    ok("شاشة القفل موجودة", html.indexOf('id="lockScreen"') >= 0 && html.indexOf("licenceLocked") >= 0);
+    ok("الكود بيخص المحل ده", html.indexOf('var LIC_SHOP = "' + jsStr(cfg.name) + '";') >= 0);
+    ok("مفيش علامات قالب فاضلة", !/@@(LICKEY|SHOPNAME|SHOPNAME_HTML|WA|PHONE)@@/.test(html));
     return out;
   }
 
-  return {build: build, verify: verify, normalizeWa: normalizeWa, displayPhone: displayPhone, hashName: hashName, escHtml: escHtml};
+  return {build: build, verify: verify, makeCode: makeCode, jsStr: jsStr, ymdLocal: ymdLocal, normalizeWa: normalizeWa, displayPhone: displayPhone, hashName: hashName, escHtml: escHtml};
 });
