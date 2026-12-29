@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d7490">
+<title>لوحة تحكم المحل</title>
+<style>
+  :root{
+    --brand:#0d7490;
+    --brand-600:#0a5c73;
+    --brand-700:#084a5c;
+    --brand-50:#ecfeff;
+    --brand-line:#b8e6f0;
+    --ink:#0f172a;
+    --ink-2:#334155;
+    --muted:#64748b;
+    --bg:#f2f6f9;
+    --card:#ffffff;
+    --line:#e2e8f0;
+    --soft:#f6f9fb;
+    --ok:#0f766e;
+    --warn:#b45309;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
+    font-size:16px;line-height:1.6;padding:0 12px 48px;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  header.top{
+    position:sticky;top:0;z-index:20;background:var(--bg);
+    padding:12px 0 10px;border-bottom:1px solid var(--line);
+  }
+  .top-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .top-row h1{font-size:19px;margin:0;font-weight:800}
+  .top-row .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .back{
+    text-decoration:none;color:var(--brand-700);font-size:13px;font-weight:800;
+    background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:9px 12px;white-space:nowrap;
+  }
+  .save-tag{
+    font-size:12px;font-weight:800;color:var(--ok);
+    background:#ecfdf5;border:1px solid #a7f3d0;border-radius:999px;padding:3px 10px;
+    opacity:0;transition:opacity .2s ease;
+  }
+  .save-tag.show{opacity:1}
+
+  .card{
+    background:var(--card);border-radius:var(--radius);padding:16px;margin:14px 0;
+    box-shadow:0 1px 3px rgba(15,23,42,.08);
+  }
+  .card h2{font-size:16px;margin:0 0 4px;color:#1e293b}
+  .card .hint{font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.7}
+
+  .note{
+    background:#fffbeb;border:1px solid #fde68a;border-radius:14px;
+    padding:12px 14px;font-size:13.5px;line-height:1.75;color:#78350f;margin:14px 0;
+  }
+  .note b{color:#7c2d12}
+  .note.ok{background:#f0fdfa;border-color:#99f6e4;color:#134e4a}
+  .note.err{background:#fef2f2;border-color:#fecaca;color:#7f1d1d}
+  .note.hidden{display:none}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:560px){ .grid{grid-template-columns:1fr} }
+
+  label.f{display:block}
+  label.f .k{display:block;font-size:13px;font-weight:800;color:var(--muted);margin-bottom:6px}
+  input[type="text"],input[type="number"],input[type="tel"],textarea{
+    width:100%;font:inherit;font-size:16px;font-weight:600;color:var(--ink);
+    background:var(--soft);border:1.5px solid var(--line);border-radius:12px;
+    padding:12px 12px;min-height:48px;
+  }
+  input:focus,textarea:focus{outline:0;border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(13,116,144,.14)}
+  textarea{min-height:64px;resize:vertical}
+  .color-row{display:flex;gap:10px;align-items:center}
+  .color-row input[type="color"]{
+    width:56px;height:48px;padding:0;border:1.5px solid var(--line);border-radius:12px;background:#fff;flex:none;
+  }
+  .color-row input[type="text"]{direction:ltr;text-align:left}
+
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+  table.prices{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+  table.prices th,table.prices td{padding:7px 4px;text-align:center;border-bottom:1px solid var(--line)}
+  table.prices thead th{background:var(--soft);font-size:12px;font-weight:800;color:var(--ink-2);line-height:1.4}
+  table.prices tbody th{text-align:right;font-weight:800;font-size:13.5px;padding-right:8px;white-space:nowrap}
+  table.prices td input{
+    width:100%;min-width:62px;text-align:center;font-size:15px;font-weight:700;
+    background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 4px;min-height:44px;
+    font-variant-numeric:tabular-nums;
+  }
+  table.prices td input:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px rgba(13,116,144,.14)}
+  table.prices td input.changed{border-color:#f59e0b;background:#fffbeb}
+
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+  @media (max-width:560px){ .actions{grid-template-columns:1fr} }
+  button{font:inherit;cursor:pointer;border-radius:13px;min-height:52px;font-weight:800}
+  button.primary{background:var(--brand);color:#fff;border:0;font-size:16px;padding:14px}
+  button.primary:active{background:var(--brand-600)}
+  button.ghost{background:#fff;color:var(--ink-2);border:1.5px solid var(--line);font-size:14.5px;padding:12px}
+  button.small{min-height:44px;font-size:13px;padding:10px 12px;border-radius:11px}
+  button:disabled{opacity:.5}
+
+  .preview-box{margin-top:12px}
+  .preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .preview-head .t{font-size:13px;font-weight:800;color:var(--muted)}
+  .frame-shell{
+    background:#e8eef3;border-radius:18px;padding:10px;border:1px solid var(--line);
+  }
+  .frame-shell iframe{
+    display:block;width:100%;max-width:420px;height:600px;margin:0 auto;
+    border:0;border-radius:12px;background:#fff;
+  }
+  .frame-empty{
+    text-align:center;color:var(--muted);font-size:13.5px;padding:40px 10px;
+  }
+  footer.page{text-align:center;font-size:12px;color:var(--muted);padding:10px 0 20px;line-height:1.9}
+  footer.page a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="top-row">
+      <div>
+        <h1>لوحة تحكم المحل</h1>
+        <div class="sub">غيّر الأسعار والبيانات من هنا — من غير ما حد يعدّل لك الموقع</div>
+      </div>
+      <a class="back" href="index.html">الموقع ←</a>
+    </div>
+    <div style="margin-top:8px"><span class="save-tag" id="saveTag">اتحفظ على الجهاز ✓</span></div>
+  </header>
+
+  <div class="note" id="howNote">
+    <b>اقرا ده الأول:</b> التعديلات بتتحفظ على <b>الجهاز ده بس</b> (في المتصفح)، وبتظهر فورًا لما تفتح الموقع من نفس الجهاز.
+    عشان <b>العملاء</b> يشوفوا الأسعار الجديدة، اضغط <b>«نزّل النسخة المحدثة»</b> في آخر الصفحة، وارفع الملف اللي هينزل على GitHub مكان <b>index.html</b>.
+  </div>
+
+  <div class="note err hidden" id="loadErr"></div>
+
+  <div class="card">
+    <h2>بيانات المحل</h2>
+    <p class="hint">الاسم ورقم الواتساب والعنوان والمواعيد وسعر التوصيل.</p>
+    <div class="grid">
+      <label class="f"><span class="k">اسم المحل</span>
+        <input type="text" id="shopName" autocomplete="off" placeholder="أدهم كلين">
+      </label>
+      <label class="f"><span class="k">رقم الواتساب</span>
+        <input type="tel" id="whatsapp" autocomplete="off" inputmode="tel" dir="ltr" placeholder="01010514811">
+      </label>
+      <label class="f"><span class="k">العنوان (سيبه فاضي لو مش عايزه يظهر)</span>
+        <input type="text" id="address" autocomplete="off" placeholder="مثال: شارع الترعة، الأميرية، القاهرة">
+      </label>
+      <label class="f"><span class="k">اللون الأساسي</span>
+        <span class="color-row">
+          <input type="color" id="brandColor" value="#0d7490">
+          <input type="text" id="brandHex" dir="ltr" value="#0d7490" maxlength="7">
+        </span>
+      </label>
+      <label class="f"><span class="k">يفتح الساعة (٠–٢٣)</span>
+        <input type="number" id="openTime" min="0" max="23" step="1" inputmode="numeric">
+      </label>
+      <label class="f"><span class="k">يقفل الساعة (١–٢٤)</span>
+        <input type="number" id="closeTime" min="1" max="24" step="1" inputmode="numeric">
+      </label>
+      <label class="f"><span class="k">سعر التوصيل (جنيه)</span>
+        <input type="number" id="deliveryFee" min="0" max="500" step="1" inputmode="numeric">
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>أسعار القطع × الخدمات</h2>
+    <p class="hint">كل خانة سعر القطعة الواحدة بالجنيه. الحاسبة على الموقع بتستخدم الأرقام دي على طول.</p>
+    <div class="table-wrap">
+      <table class="prices">
+        <thead>
+          <tr>
+            <th scope="col">القطعة</th>
+            <th scope="col">غسيل</th>
+            <th scope="col">كي</th>
+            <th scope="col">غسيل وكي</th>
+            <th scope="col">تنظيف جاف</th>
+          </tr>
+        </thead>
+        <tbody id="priceBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="previewBtn" type="button">👁 معاينة</button>
+    <button class="primary" id="downloadBtn" type="button">⬇ نزّل النسخة المحدثة</button>
+  </div>
+  <div class="actions">
+    <button class="ghost" id="resetBtn" type="button">استعادة الأرقام المنشورة</button>
+    <button class="ghost" id="clearBtn" type="button">مسح تعديلات الجهاز</button>
+  </div>
+
+  <div class="card preview-box">
+    <div class="preview-head">
+      <span class="t">المعاينة — شكل الموقع بالأرقام الجديدة</span>
+      <button class="ghost small" id="previewReload" type="button">تحديث</button>
+    </div>
+    <div class="frame-shell">
+      <div class="frame-empty" id="frameEmpty">اضغط «معاينة» عشان تشوف الموقع بالأرقام الجديدة.</div>
+      <iframe id="previewFrame" title="معاينة الموقع" hidden></iframe>
+    </div>
+  </div>
+
+  <div class="note ok hidden" id="dlNote"></div>
+
+  <footer class="page">
+    <div>لوحة تحكم المحل — التعديل على الجهاز، والنشر برفع <b>index.html</b></div>
+    <div><a href="index.html">رجوع للموقع</a></div>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var LS_KEY = "makwagi_settings_v1";
+var START_SHOP = "/* @@SHOP-START@@ */";
+var END_SHOP   = "/* @@SHOP-END@@ */";
+var START_PRICES = "/* @@PRICES-START@@ */";
+var END_PRICES   = "/* @@PRICES-END@@ */";
+
+var TEMPLATE = null;     /* نص index.html المنشور */
+var PUBLISHED = null;    /* القيم المنشورة */
+var state = null;        /* القيم الحالية */
+
+function el(id){ return document.getElementById(id); }
+function escAttr(s){
+  return String(s == null ? "" : s)
+    .replace(/\\/g, "\\\\")
+    .replace(/"/g, '\\"')
+    .replace(/\n/g, " ");
+}
+function between(text, a, b){
+  var i = text.indexOf(a);
+  if(i < 0) return null;
+  var j = text.indexOf(b, i + a.length);
+  if(j < 0) return null;
+  return text.slice(i + a.length, j);
+}
+function normHex(v){
+  if(typeof v !== "string") return null;
+  var t = v.trim();
+  if(/^#?[0-9a-fA-F]{6}$/.test(t)) return "#" + t.replace("#","").toLowerCase();
+  if(/^#?[0-9a-fA-F]{3}$/.test(t)){ var k = t.replace("#",""); return "#" + k[0]+k[0]+k[1]+k[1]+k[2]+k[2]; }
+  return null;
+}
+function digits(v){ return String(v == null ? "" : v).replace(/[^\d]/g, ""); }
+
+/* ============ قراءة القيم المنشورة من index.html ============ */
+function parsePublished(html){
+  var shopRaw = between(html, START_SHOP, END_SHOP);
+  var pricesRaw = between(html, START_PRICES, END_PRICES);
+  if(shopRaw === null || pricesRaw === null) throw new Error("مش لاقي علامات الإعدادات في index.html");
+
+  function str(name, dflt){
+    var m = shopRaw.match(new RegExp("var\\s+" + name + "\\s*=\\s*\"([^\"]*)\""));
+    return m ? m[1] : dflt;
+  }
+  function num(name, dflt){
+    var m = shopRaw.match(new RegExp("var\\s+" + name + "\\s*=\\s*(-?\\d+)"));
+    return m ? parseInt(m[1], 10) : dflt;
+  }
+
+  /* أسماء القطع والخدمات */
+  var typesRaw = between(html, "var TYPES = [", "];");
+  var servicesRaw = between(html, "var SERVICES = [", "];");
+  var types = [], services = [], m;
+  var reT = /\{id:"([^"]+)",\s*name:"([^"]+)"/g;
+  while((m = reT.exec(typesRaw || ""))) types.push({id:m[1], name:m[2]});
+  var reS = /\{id:"([^"]+)",\s*name:"([^"]+)"/g;
+  while((m = reS.exec(servicesRaw || ""))) services.push({id:m[1], name:m[2]});
+  if(!types.length || !services.length) throw new Error("مش لاقي قائمة القطع أو الخدمات في index.html");
+
+  var prices = {};
+  types.forEach(function(t){
+    prices[t.id] = {};
+    services.forEach(function(s){
+      var re = new RegExp(t.id + "\\s*:\\s*\\{[^}]*\\b" + s.id + "\\s*:\\s*(\\d+)");
+      var mm = pricesRaw.match(re);
+      prices[t.id][s.id] = mm ? parseInt(mm[1], 10) : 0;
+    });
+  });
+
+  return {
+    shopName: str("SHOP_NAME", "أدهم كلين"),
+    whatsapp: str("SHOP_WA", ""),
+    address: str("SHOP_ADDR", ""),
+    openTime: num("OPEN_TIME", 9),
+    closeTime: num("CLOSE_TIME", 23),
+    deliveryFee: num("DELIVERY_FEE", 15),
+    brandColor: normHex(str("BRAND_COLOR", "#0d7490")) || "#0d7490",
+    prices: prices,
+    types: types,
+    services: services
+  };
+}
+
+/* ============ بناء البلوكات الجديدة ============ */
+function buildShopBlock(st){
+  return "\n" +
+    'var SHOP_NAME = "' + escAttr(st.shopName) + '";\n' +
+    'var SHOP_WA   = "' + digits(st.whatsapp) + '";\n' +
+    "\n" +
+    "/* عنوان المحل — اكتبه هنا (الشارع والمنطقة). لو سايبه فاضي، سطر العنوان والزرار بيختفوا. */\n" +
+    'var SHOP_ADDR = "' + escAttr(st.address) + '";\n' +
+    "\n" +
+    "/* مواعيد العمل بالساعة (٢٤ ساعة): 9 = ٩ الصبح، 23 = ١١ بالليل */\n" +
+    "var OPEN_TIME  = " + st.openTime + ";\n" +
+    "var CLOSE_TIME = " + st.closeTime + ";\n" +
+    "\n" +
+    "/* سعر التوصيل بالجنيه — بيتحسب بس لو العميل اختار «توصيل» */\n" +
+    "var DELIVERY_FEE = " + st.deliveryFee + ";\n" +
+    "\n" +
+    "/* اللون الأساسي للموقع */\n" +
+    'var BRAND_COLOR = "' + normHex(st.brandColor) + '";\n';
+}
+
+function buildPricesBlock(st){
+  var ids = st.types.map(function(t){ return t.id; });
+  var lines = ids.map(function(id){
+    var cells = st.services.map(function(s){
+      var v = parseInt(st.prices[id][s.id], 10);
+      return s.id + ":" + (isNaN(v) ? 0 : v);
+    }).join(", ");
+    var width = 10;
+    var gap = Math.max(1, width - (id.length + 1));
+    var name = id + ":" + new Array(gap + 1).join(" ");
+    return "  " + name + "{" + cells + "}";
+  });
+  return "\nvar PRICES = {\n" + lines.join(",\n") + "\n};\n";
+}
+
+function replaceBetween(html, a, b, inner){
+  var i = html.indexOf(a);
+  var j = html.indexOf(b, i + a.length);
+  if(i < 0 || j < 0) throw new Error("علامات ناقصة");
+  return html.slice(0, i + a.length) + inner + html.slice(j);
+}
+
+function buildIndexHtml(){
+  var html = replaceBetween(TEMPLATE, START_SHOP, END_SHOP, buildShopBlock(state));
+  html = replaceBetween(html, START_PRICES, END_PRICES, buildPricesBlock(state));
+  return html;
+}
+
+/* ============ الحفظ المحلي ============ */
+var saveTimer = null;
+function saveNow(){
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+    var tag = el("saveTag");
+    tag.classList.add("show");
+    clearTimeout(saveNow._t);
+    saveNow._t = setTimeout(function(){ tag.classList.remove("show"); }, 1600);
+    return true;
+  } catch(e){
+    return false;
+  }
+}
+function saveSoon(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 300);
+}
+function loadSaved(){
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch(e){ return null; }
+}
+function overlay(base, saved){
+  var out = JSON.parse(JSON.stringify(base));
+  if(!saved || typeof saved !== "object") return out;
+  if(typeof saved.shopName === "string" && saved.shopName.trim()) out.shopName = saved.shopName;
+  if(typeof saved.whatsapp === "string") out.whatsapp = saved.whatsapp;
+  if(typeof saved.address === "string") out.address = saved.address;
+  if(saved.openTime !== undefined && saved.openTime !== "") out.openTime = parseInt(saved.openTime, 10);
+  if(saved.closeTime !== undefined && saved.closeTime !== "") out.closeTime = parseInt(saved.closeTime, 10);
+  if(saved.deliveryFee !== undefined && saved.deliveryFee !== "") out.deliveryFee = parseInt(saved.deliveryFee, 10);
+  if(normHex(saved.brandColor)) out.brandColor = normHex(saved.brandColor);
+  if(saved.prices && typeof saved.prices === "object"){
+    out.types.forEach(function(t){
+      var row = saved.prices[t.id];
+      if(!row || typeof row !== "object") return;
+      out.services.forEach(function(s){
+        var v = row[s.id];
+        if(v === undefined || v === null || v === "") return;
+        v = parseInt(v, 10);
+        if(!isNaN(v) && v >= 0) out.prices[t.id][s.id] = v;
+      });
+    });
+  }
+  return out;
+}
+
+/* ============ الرسم ============ */
+function fillForm(){
+  el("shopName").value = state.shopName || "";
+  el("whatsapp").value = digits(state.whatsapp);
+  el("address").value = state.address || "";
+  el("openTime").value = state.openTime;
+  el("closeTime").value = state.closeTime;
+  el("deliveryFee").value = state.deliveryFee;
+  el("brandColor").value = state.brandColor;
+  el("brandHex").value = state.brandColor;
+  renderPrices();
+}
+
+function renderPrices(){
+  var body = el("priceBody");
+  body.innerHTML = "";
+  state.types.forEach(function(t){
+    var tr = document.createElement("tr");
+    var th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = t.name;
+    tr.appendChild(th);
+    state.services.forEach(function(s){
+      var td = document.createElement("td");
+      var inp = document.createElement("input");
+      inp.type = "number";
+      inp.min = "0";
+      inp.max = "9999";
+      inp.step = "1";
+      inp.inputMode = "numeric";
+      inp.value = state.prices[t.id][s.id];
+      inp.setAttribute("aria-label", t.name + " — " + s.name);
+      inp.dataset.type = t.id;
+      inp.dataset.service = s.id;
+      if(PUBLISHED && PUBLISHED.prices[t.id] && PUBLISHED.prices[t.id][s.id] !== state.prices[t.id][s.id]){
+        inp.classList.add("changed");
+      }
+      inp.addEventListener("input", function(){
+        var v = parseInt(this.value, 10);
+        state.prices[t.id][s.id] = isNaN(v) || v < 0 ? 0 : v;
+        if(PUBLISHED && PUBLISHED.prices[t.id][s.id] !== state.prices[t.id][s.id]) this.classList.add("changed");
+        else this.classList.remove("changed");
+        saveSoon();
+        markDirty();
+      });
+      td.appendChild(inp);
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+}
+
+function markDirty(){
+  var box = el("dlNote");
+  box.classList.add("hidden");
+  var frame = el("previewFrame");
+  if(!frame.hidden) frame.dataset.stale = "1";
+}
+
+/* ============ المعاينة ============ */
+function preview(){
+  var frame = el("previewFrame");
+  var empty = el("frameEmpty");
+  saveNow();
+  empty.hidden = true;
+  frame.hidden = false;
+  frame.dataset.stale = "0";
+  frame.src = "index.html?preview=" + Date.now();
+  el("dlNote").classList.add("hidden");
+}
+
+/* ============ التنزيل ============ */
+function download(){
+  if(!TEMPLATE){
+    showErr("مش قادر أقرا نسخة الموقع المنشورة — افتح اللوحة من لينك الموقع نفسه وجرب تاني.");
+    return;
+  }
+  var html;
+  try { html = buildIndexHtml(); }
+  catch(e){ showErr("حصلت مشكلة وأنا بجهز الملف: " + e.message); return; }
+
+  var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "index.html";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 6000);
+
+  var box = el("dlNote");
+  box.classList.remove("hidden");
+  box.innerHTML = "نزل ملف <b>index.html</b> بالأرقام الجديدة. ارفعه على GitHub مكان الملف القديم في الريبو " +
+    "(Add file → Upload files → اسم الملف لازم يفضل <b>index.html</b>)، واستنى دقيقة، وبعدها العملاء هيشوفوا التعديل. " +
+    "التعديل على الجهاز شغال عندك من دلوقتي.";
+  box.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function showErr(msg){
+  var box = el("loadErr");
+  box.textContent = msg;
+  box.classList.remove("hidden");
+}
+
+/* ============ الأحداث ============ */
+function bindText(id, key, isNum){
+  var node = el(id);
+  node.addEventListener("input", function(){
+    if(isNum){
+      var v = parseInt(this.value, 10);
+      state[key] = isNaN(v) ? 0 : v;
+    } else {
+      state[key] = this.value;
+    }
+    saveSoon();
+    markDirty();
+  });
+}
+
+el("previewBtn").addEventListener("click", preview);
+el("previewReload").addEventListener("click", preview);
+el("downloadBtn").addEventListener("click", download);
+
+el("resetBtn").addEventListener("click", function(){
+  if(!PUBLISHED) return;
+  state = overlay(PUBLISHED, null);
+  fillForm();
+  saveNow();
+  markDirty();
+});
+
+el("clearBtn").addEventListener("click", function(){
+  try { localStorage.removeItem(LS_KEY); } catch(e){}
+  if(PUBLISHED) state = overlay(PUBLISHED, null);
+  fillForm();
+  var tag = el("saveTag");
+  tag.textContent = "اتمسحت من الجهاز ✓";
+  tag.classList.add("show");
+  clearTimeout(saveNow._t);
+  saveNow._t = setTimeout(function(){
+    tag.classList.remove("show");
+    setTimeout(function(){ tag.textContent = "اتحفظ على الجهاز ✓"; }, 400);
+  }, 1600);
+  markDirty();
+});
+
+el("brandColor").addEventListener("input", function(){
+  state.brandColor = normHex(this.value) || "#0d7490";
+  el("brandHex").value = state.brandColor;
+  saveSoon();
+  markDirty();
+});
+el("brandHex").addEventListener("input", function(){
+  var h = normHex(this.value);
+  if(h){
+    state.brandColor = h;
+    el("brandColor").value = h;
+    saveSoon();
+    markDirty();
+  }
+});
+
+/* ============ التشغيل ============ */
+function start(){
+  fetch("index.html", { cache: "no-store" })
+    .then(function(r){
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    })
+    .then(function(txt){
+      TEMPLATE = txt;
+      PUBLISHED = parsePublished(txt);
+      state = overlay(PUBLISHED, loadSaved());
+      bindText("shopName", "shopName", false);
+      bindText("whatsapp", "whatsapp", false);
+      bindText("address", "address", false);
+      bindText("openTime", "openTime", true);
+      bindText("closeTime", "closeTime", true);
+      bindText("deliveryFee", "deliveryFee", true);
+      fillForm();
+    })
+    .catch(function(e){
+      el("previewBtn").disabled = true;
+      el("downloadBtn").disabled = true;
+      el("resetBtn").disabled = true;
+      showErr("اللوحة محتاجة تتفتح من لينك الموقع (نفس مكان index.html) عشان تقدر تقرا النسخة المنشورة وتنزّل ملف محدث. " +
+              "لو انت فاتحها من ملف على الجهاز، افتحها من: https://abdalllahmohamed.github.io/makwagi/admin.html — التفاصيل: " + e.message);
+    });
+}
+
+start();
+
+/* للاختبار الآلي */
+window.MAKWAGI_ADMIN = {
+  parse: parsePublished,
+  build: function(){ return buildIndexHtml(); },
+  getState: function(){ return state; },
+  setState: function(s){ state = s; },
+  lsKey: LS_KEY
+};
+})();
+</script>
+</body>
+</html>
