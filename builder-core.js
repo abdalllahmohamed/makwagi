@@ -58,34 +58,15 @@
   function shade(c, t){ return mix(c, 0, t); }
 
 
-  /* ---------- أكواد التفعيل (نفس نظام الموقع: v3 = العدّ من لحظة التفعيل) ---------- */
-  var KEY_PARTS = ["qRtJ2VfgrRc","5RC4s9vhvb4","P9SLiblq6BY","CYtXywWsl_Q"];
-  var SIG_LEN = 20;
-  function b64uFromBytes(bytes){
-    var bin = "";
-    for(var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  }
+  /* ---------- أكواد التفعيل ----------
+     التوقيع بقى بمفتاح خاص عند صاحب الموقع (licence-tool.html)، والموقع بيتحقق
+     بالمفتاح العام بس. المولّد المنشور مش قادر يوقّع أي كود. */
   function ymdLocal(d){
     function two(n){ return ("0" + n).slice(-2); }
     return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
   }
-  function makeCode(shop, days){
-    var issue = ymdLocal(new Date());
-    var payload = b64uFromBytes(new TextEncoder().encode("v3|" + issue + "|" + days + "|" + String(shop)));
-    var enc = new TextEncoder();
-    var keyBytes = enc.encode(KEY_PARTS.join(""));
-    var sign;
-    if(typeof crypto !== "undefined" && crypto.subtle){
-      sign = crypto.subtle.importKey("raw", keyBytes, {name:"HMAC", hash:"SHA-256"}, false, ["sign"])
-        .then(function(k){ return crypto.subtle.sign("HMAC", k, enc.encode(payload)); })
-        .then(function(mac){ return b64uFromBytes(new Uint8Array(mac)).slice(0, SIG_LEN); });
-    } else {
-      var nc = require("crypto");
-      sign = Promise.resolve(nc.createHmac("sha256", Buffer.from(KEY_PARTS.join(""))).update(payload).digest("base64url").slice(0, SIG_LEN));
-    }
-    return Promise.resolve(sign).then(function(sig){ return "ADHAM." + payload + "." + sig; });
-  }
+  var PUBKEY = "";
+  function setPubkey(pk){ PUBKEY = String(pk || "").trim(); }
 
   /* ---------- توليد الكود ---------- */
   function shopBlock(cfg){
@@ -178,10 +159,11 @@
       "@@SHOPNAME@@": jsStr(cfg.name),
       "@@SHOPNAME_HTML@@": escHtml(cfg.name),
       "@@WA@@": cfg.wa,
-      "@@PHONE@@": displayPhone(cfg.wa)
+      "@@PHONE@@": displayPhone(cfg.wa),
+      "@@LICPUBKEY@@": PUBKEY
     };
     Object.keys(tokens).forEach(function(t){ h = h.split(t).join(tokens[t]); });
-    var left = h.match(/@@(LICKEY|SHOPNAME|SHOPNAME_HTML|WA|PHONE)@@/g);
+    var left = h.match(/@@(LICKEY|SHOPNAME|SHOPNAME_HTML|WA|PHONE|LICPUBKEY)@@/g);
     if(left) throw new Error("القالب فيه علامة مش متستبدلة: " + left.join(", "));
     if(!isLocked) throw new Error("القالب لازم يكون نسخة مقفولة");
 
@@ -213,9 +195,11 @@
     ok("مفيش أثر لاسم المحل القديم", html.indexOf("أدهم كلين") < 0);
     ok("شاشة القفل موجودة", html.indexOf('id="lockScreen"') >= 0 && html.indexOf("licenceLocked") >= 0);
     ok("الكود بيخص المحل ده", html.indexOf('var LIC_SHOP = "' + jsStr(cfg.name) + '";') >= 0);
-    ok("مفيش علامات قالب فاضلة", !/@@(LICKEY|SHOPNAME|SHOPNAME_HTML|WA|PHONE)@@/.test(html));
+    ok("مفيش علامات قالب فاضلة", !/@@(LICKEY|SHOPNAME|SHOPNAME_HTML|WA|PHONE|LICPUBKEY)@@/.test(html));
+    ok("شاشة القفل فيها تجربة", html.indexOf('id="trialBtn"') >= 0);
+    ok("التحقق بمفتاح عام (مفيش مفتاح توقيع جوه الملف)", html.indexOf("KEY_PARTS") < 0);
     return out;
   }
 
-  return {build: build, verify: verify, makeCode: makeCode, jsStr: jsStr, ymdLocal: ymdLocal, normalizeWa: normalizeWa, displayPhone: displayPhone, hashName: hashName, escHtml: escHtml};
+  return {build: build, verify: verify, setPubkey: setPubkey, jsStr: jsStr, ymdLocal: ymdLocal, normalizeWa: normalizeWa, displayPhone: displayPhone, hashName: hashName, escHtml: escHtml};
 });
